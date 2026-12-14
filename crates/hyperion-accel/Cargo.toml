@@ -1,0 +1,13 @@
+[package]
+name = "hyperion-accel"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "Hyperion-TT untrusted search acceleration: De Morgan candidate enumeration and bit-parallel boundary filters (scalar, SIMD lanes, threads)"
+
+[dependencies]
+
+[lints.rust]
+unsafe_code = "forbid"

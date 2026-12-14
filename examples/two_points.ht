@@ -1,0 +1,13 @@
+; D1-1 sample: the two-object category on `2` (the C01 fragment as a library
+; declaration). The carrier is the directed interval's type.
+(axiom is-segal (pi (A (U 0)) (U 0)))
+(axiom is-rezk (pi (A (U 0)) (U 0)))
+(axiom segal-two (is-segal Two))
+(axiom rezk-two (is-rezk Two))
+
+(category Two-cat
+  (at 1)
+  (field carrier (U 0) Two)
+  (field segal (is-segal carrier) segal-two)
+  (field complete (is-rezk carrier) rezk-two)
+  (obligation Two-cat_objects (U 0)))

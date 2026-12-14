@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: toolchain
+        run: rustup show
+      - name: format
+        run: cargo fmt --all -- --check
+      - name: lint
+        run: cargo clippy --offline --all-targets -- -D warnings
+      - name: tests
+        run: cargo test --offline
+      - name: libraries
+        run: |
+          cargo build --offline --release -p hyperion
+          for f in examples/*.ht; do ./target/release/hyperion check "$f"; done
+      - name: dependency tree
+        run: cargo tree --offline -p hyperion-kernel

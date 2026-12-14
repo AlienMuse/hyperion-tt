@@ -1,0 +1,2 @@
+accepted 1 declarations
+0: same : (Π U0 (Π #0 (Π #1 (Π (hom #2 #1 #0) (hom #3 #2 #1))))) := (λ (λ (λ (λ (ext-lam 1 (ext-app #0 (dims #d0 [])))))))

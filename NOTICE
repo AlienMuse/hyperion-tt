@@ -1,0 +1,11 @@
+Hyperion-TT 1.0.0
+Copyright (c) 2026 Vincent Liu, WiseMotif.ai.
+
+The source code of this repository is licensed under the Apache License, Version 2.0 (LICENSE).
+
+The paper "Hyperion-TT: A Verification-First Operating System Kernel for Native Higher Geometry and
+Machine-Assisted Mathematical Discovery" is distributed separately, under the Creative Commons Attribution 4.0
+International licence, and is cited by its DOI.
+
+The cross-check material (crosscheck/) records runs of Cubical Agda and Rzk, which are distributed under their own
+licences by their authors and are not included here; only our files and their outputs are.

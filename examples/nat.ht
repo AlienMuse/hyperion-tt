@@ -1,0 +1,4 @@
+; Successor by natural elimination.
+(def step (pi (n Nat) (pi (ih Nat) Nat)) (lam (n) (lam (ih) (suc ih))))
+(def one Nat (nat-elim (n) Nat zero step (suc zero)))
+(def two Nat (suc one))

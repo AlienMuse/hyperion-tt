@@ -1,0 +1,4 @@
+Checking NegOverlap (crosscheck/x1/neg/NegOverlap.agda).
+crosscheck/x1/neg/NegOverlap.agda:8.37-41: error: [UnequalTerms]
+false != true of type Bool
+when checking that the expression true has type Bool

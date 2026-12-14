@@ -1,0 +1,5 @@
+#lang rzk-1
+#define reverse-by-relabel (A : U) (x y : A)
+  (p : (t : 2) -> A [t === 0_2 |-> x, t === 1_2 |-> y])
+  : (t : 2) -> A [t === 0_2 |-> y, t === 1_2 |-> x]
+  := \ t -> p t

@@ -1,0 +1,974 @@
+version: 1
+kernel: hyperion-kernel
+calculus: docs/CALCULUS.md
+note: >
+  Every acceptance rule carries a stable identifier. `status` is one of
+  implemented, partial or planned. `symbol` names the Rust entry point;
+  `tests` names integration tests as file::test.
+
+rules:
+  - id: FMT.1
+    title: magic must be HYTT
+    name: Pkg-Decode
+    status: implemented
+    symbol: package::replay
+    tests: [strict::bad_magic_is_encoding_error]
+  - id: FMT.2
+    title: supported format and rule version
+    name: Pkg-Decode
+    status: implemented
+    symbol: package::replay
+    tests: [limits::unsupported_format_version]
+  - id: FMT.3
+    title: node and declaration counts within limits
+    name: Pkg-Decode
+    status: implemented
+    symbol: package::replay
+    tests: [limits::node_limit_is_enforced, limits::declaration_limit_is_enforced]
+  - id: FMT.4
+    title: known tag and exact field count
+    name: Pkg-Decode
+    status: implemented
+    symbol: arena::Tag::from_u8
+    tests: [limits::unknown_tag_is_encoding_error]
+  - id: FMT.5
+    title: child index strictly earlier
+    name: Pkg-Order
+    status: implemented
+    symbol: package::replay
+    tests: [strict::forward_child_is_encoding_error]
+  - id: FMT.6
+    title: valid UTF-8 names
+    name: Pkg-Decode
+    status: implemented
+    symbol: package::replay
+    tests: [limits::invalid_utf8_name]
+  - id: FMT.7
+    title: no trailing bytes
+    name: Pkg-Decode
+    status: implemented
+    symbol: package::replay
+    tests: [strict::trailing_byte_is_encoding_error]
+  - id: FMT.8
+    title: declaration roots in range
+    name: Pkg-Decode
+    status: implemented
+    symbol: package::replay
+    tests: [limits::declaration_root_out_of_range]
+  - id: FMT.9
+    title: empty package is valid
+    name: Pkg-Decode
+    status: implemented
+    symbol: package::replay
+    tests: [strict::empty_package_is_valid]
+  - id: FMT.11
+    title: opaque declarations use the body sentinel
+    name: Pkg-Decode
+    status: implemented
+    symbol: package::decode_into
+    tests: [directed::order_arrow_is_non_invertible]
+
+  - id: FMT.10
+    title: truncation is an encoding error
+    name: Pkg-Decode
+    status: implemented
+    symbol: package::Reader::take
+    tests: [strict::truncated_package_is_encoding_error]
+
+  - id: SC.0
+    title: regime separation
+    name: Separation
+    status: implemented
+    symbol: check::Ctx::push_dim
+    tests: [directed::regime_separation_is_enforced]
+  - id: SC.1
+    title: ordinary variable index in range
+    status: implemented
+    symbol: check::Checker::synth
+    tests: [strict::unbound_variable_is_rejected]
+  - id: SC.2
+    title: global reference to an earlier declaration
+    status: implemented
+    symbol: check::Checker::synth
+    tests: [strict::forward_global_is_rejected]
+  - id: SC.3
+    title: binders extend the context
+    status: implemented
+    symbol: check::Ctx::push
+    tests: [strict::identity_function_and_application]
+  - id: SC.4
+    title: syntactic node indices
+    name: Scope-Index
+    status: implemented
+    symbol: package::replay
+    tests: [strict::forward_child_is_encoding_error]
+
+  - id: TY.0
+    title: expected a type
+    status: implemented
+    symbol: check::Checker::check_type
+    tests: [strict::bool_elimination_requires_a_type_family]
+  - id: TY.1
+    title: variable
+    status: implemented
+    symbol: check::Checker::synth
+    tests: [strict::identity_function_and_application]
+  - id: TY.2
+    title: global
+    status: implemented
+    symbol: check::Checker::synth
+    tests: [limits::globals_can_be_referenced]
+  - id: TY.3
+    title: universe
+    status: implemented
+    symbol: check::Checker::synth
+    tests: [strict::universe_levels_are_explicit]
+  - id: TY.4
+    title: pi formation
+    status: implemented
+    symbol: check::Checker::synth
+    tests: [strict::identity_function_and_application]
+  - id: TY.5
+    title: lambda needs an expected type
+    status: implemented
+    symbol: check::Checker::check
+    tests: [limits::unannotated_lambda_is_rejected]
+  - id: TY.6
+    title: application
+    status: implemented
+    symbol: check::Checker::synth
+    tests: [limits::application_of_non_function_is_rejected]
+  - id: TY.7
+    title: sigma formation
+    status: implemented
+    symbol: check::Checker::synth
+    tests: [strict::dependent_pair_and_projection]
+  - id: TY.8
+    title: pair needs an expected type
+    status: implemented
+    symbol: check::Checker::check
+    tests: [limits::pair_against_non_sigma_is_rejected]
+  - id: TY.9
+    title: first projection
+    status: implemented
+    symbol: check::Checker::synth
+    tests: [strict::dependent_pair_and_projection]
+  - id: TY.10
+    title: second projection
+    status: implemented
+    symbol: check::Checker::synth
+    tests: [limits::second_projection_of_non_pair_is_rejected]
+  - id: TY.11
+    title: booleans
+    status: implemented
+    symbol: check::Checker::synth
+    tests: [strict::true_has_type_bool]
+  - id: TY.12
+    title: naturals
+    status: implemented
+    symbol: check::Checker::synth
+    tests: [strict::nat_elimination_with_step_computes]
+  - id: TY.13
+    title: boolean elimination
+    status: implemented
+    symbol: check::Checker::synth
+    tests: [strict::bool_elimination_computes]
+  - id: TY.14
+    title: natural elimination
+    status: implemented
+    symbol: check::Checker::synth
+    tests: [strict::nat_elimination_with_step_computes]
+  - id: TY.15
+    title: annotation
+    status: implemented
+    symbol: check::Checker::check
+    tests: [strict::annotation_mismatch_is_rejected]
+
+  - id: TY.16
+    title: path application
+    name: Path-App
+    status: implemented
+    symbol: check::Checker::synth
+    tests: [paths::path_application_computes, paths::path_application_of_non_path_is_rejected]
+  - id: TY.17
+    title: path endpoints
+    name: Path-Ends
+    status: implemented
+    symbol: check::Checker::check
+    tests: [paths::endpoint_mismatch_is_rejected]
+
+  - id: TY.22
+    title: hom application
+    status: implemented
+    symbol: check::Checker::synth
+    tests: [directed::directed_arrow_endpoints, directed::hom_application_of_non_hom_is_rejected]
+  - id: TY.23
+    title: two elimination
+    status: implemented
+    symbol: check::Checker::synth
+    tests: [directed::two_elimination_computes]
+  - id: TY.24
+    title: hom endpoints
+    name: Hom-Ends
+    status: implemented
+    symbol: check::Checker::check
+    tests: [directed::hom_endpoint_mismatch_is_rejected, directed::directed_arrow_endpoints]
+
+  - id: TY.19
+    title: glue equivalence has strict inverse laws
+    name: Glue-Equiv
+    status: implemented
+    symbol: check::Checker::synth
+    tests: [non_inverse_equivalence_is_rejected]
+  - id: TY.20
+    title: glue side condition and face
+    name: Glue-Side
+    status: implemented
+    symbol: check::Checker::check
+    tests: [glue_side_condition_is_checked, glue_element_beta_on_a_stuck_face]
+  - id: TY.21
+    title: unglue of a non-glue value
+    status: implemented
+    symbol: check::Checker::synth
+    tests: [unglue_of_non_glue_is_rejected]
+
+  - id: TY.18
+    title: composition walls are checked on their face and agree with the base on i=0
+    name: Comp-Base
+    status: implemented
+    symbol: check::Checker::synth, fsplit::check_system
+    tests: [comp::base_wall_agreement_is_checked, comp::base_wall_agreement_accepts_equal_values, composition_walls_are_checked_on_their_face, system::a_wall_that_leaves_the_base_is_rejected, kan::a_wall_that_leaves_the_base_is_rejected]
+    note: >
+      A wall is a partial element: each DNF branch of its face restricts the
+      family by the branch assignment, and the wall is checked against the
+      restricted family. This is stronger than the branch-local CCHM
+      condition and therefore sound. On every branch of its face the wall at
+      `i = 0` must be the base, `Γ, φ ⊢ u(0) ≡ a0` (CCHM §4.1), computed in
+      the environment restricted by the branch. Until 12-12 the check only ran
+      when the face implied `i = 0`, so `comp^i Bool [j=0 ↦ true, j=1 ↦ false]
+      true` typed `Path Bool true false`.
+
+  - id: TY.25
+    title: wall faces do not depend on the composition dimension
+    name: Comp-Face
+    status: implemented
+    symbol: fsplit::check_system, fsplit::is_independent
+    tests: [comp::wall_faces_must_not_mention_the_composition_dimension, system::a_face_on_the_composition_dimension_is_rejected, system::a_redundant_mention_of_the_composition_dimension_is_accepted]
+    note: >
+      CCHM faces of `comp^i` live in the context without `i`. The test is
+      semantic in the face lattice, `φ ⇔ φ(i/0)`: a redundant mention of `i`
+      passes, `(i = 0) ∨ (i = 1)` does not. Without it a face such as
+      `(i = 1) ∧ (j = 0)` is the whole cube at the top and selects any value
+      there, which typed `Path Bool true false`.
+
+  - id: CV.1
+    title: pointer fast path
+    name: Conv-Handle
+    status: implemented
+    symbol: conv::Evaluator::conv
+    tests: [strict::identity_function_and_application]
+  - id: CV.2
+    title: pi comparison at a fresh variable
+    name: Conv-Pi
+    status: implemented
+    symbol: conv::Evaluator::conv
+    tests: [strict::true_is_not_a_nat]
+  - id: CV.3
+    title: sigma comparison by projections
+    status: implemented
+    symbol: conv::Evaluator::conv
+    tests: [strict::dependent_pair_and_projection]
+    note: Term-level sigma conversion is exercised by Kan rules in B1.
+  - id: CV.4
+    title: universe comparison
+    status: implemented
+    symbol: conv::Evaluator::conv_type
+    tests: [strict::universe_levels_are_explicit]
+  - id: CV.5
+    title: boolean comparison
+    status: implemented
+    symbol: conv::Evaluator::conv
+    tests: [strict::bool_elimination_computes]
+  - id: CV.6
+    title: natural comparison
+    status: implemented
+    symbol: conv::Evaluator::conv
+    tests: [strict::nat_elimination_with_step_computes]
+  - id: CV.7
+    title: neutral heads and typed spines
+    status: implemented
+    symbol: conv::Evaluator::compare_neutral
+    tests: [typed_spines_compare_eta_arguments]
+  - id: CV.8
+    title: incomparable constructors are unequal
+    status: implemented
+    symbol: conv::Evaluator::conv_type
+    tests: [strict::true_is_not_a_nat]
+  - id: CV.10
+    title: proof irrelevance for order atoms
+    name: Conv-Proof
+    status: implemented
+    symbol: conv::Evaluator::conv
+    tests: [directed::proof_irrelevance_makes_order_proofs_equal]
+
+  - id: CV.9
+    title: hash difference is never a disequality proof
+    name: Conv-Hash
+    status: policy
+    symbol: conv::Evaluator::compare_values
+    tests: []
+
+  - id: FC.1
+    title: dimension meet does not collapse i and not-i
+    name: Dim-Meet
+    status: implemented
+    symbol: face::Dim::meet
+    tests: [face::dimension_is_a_free_de_morgan_algebra]
+  - id: FC.2
+    title: lattice laws
+    status: implemented
+    symbol: face::Dim
+    tests: [face_semantics::dimension_algebra_laws]
+  - id: FC.3
+    title: De Morgan laws
+    status: implemented
+    symbol: face::Dim::neg
+    tests: [face_semantics::dimension_algebra_laws]
+  - id: FC.4
+    title: canonical DNF with absorption
+    status: implemented
+    symbol: face::Dim::normalize
+    tests: [face_semantics::dimension_algebra_laws]
+  - id: FC.5
+    title: endpoint substitution
+    status: implemented
+    symbol: face::Dim::subst
+    tests: [face::dimension_substitution]
+  - id: FC.6
+    title: contradictory cube branch is empty
+    status: implemented
+    symbol: face::Solver::dnf
+    tests: [face::contradictory_cube_branch_is_empty]
+  - id: FC.7
+    title: negation flips endpoints; directed shapes are positive
+    status: implemented
+    symbol: face::Solver::dnf
+    tests: [face::directed_shapes_are_positive]
+  - id: FC.8
+    title: face meet and join
+    name: Face-Join
+    status: implemented
+    symbol: face::Solver::dnf, face::Solver::normalize, face::Face::subst, face::Face::substitute
+    tests: [face_semantics::point_satisfaction_agrees_with_compiled_faces, face_semantics::substitution_matches_pointwise_semantics]
+    note: >
+      Absorption keeps the more general branch of a disjunction: a branch that
+      implies another is dropped. Until 12-12 the three normalisers kept the
+      more specific one, so `(j = 1) ∨ ⊤` compiled to `j = 1`; the semantic
+      tests now include disjunctions whose sides imply each other.
+  - id: FC.9
+    title: forall keeps independent branches
+    name: Face-Forall
+    status: implemented
+    symbol: face::Face::forall_cube
+    tests: [face::face_implication_and_forall, face::forall_keeps_independent_branches]
+  - id: FC.10
+    title: implication by branch coverage and countermodels
+    name: Face-Imp
+    status: implemented
+    symbol: face::Solver::implies
+    tests: [face_semantics::implication_matches_pointwise_semantics]
+
+  - id: FC.11
+    title: a face is its canonical branch set, whatever the context width
+    name: Face-Canon
+    status: implemented
+    symbol: face::Face::eq
+    tests: [face::a_face_is_its_branches_whatever_the_context_width, ua_two_sided::the_univalence_library_replays_in_an_eighth_of_the_budget]
+    note: >
+      The compiled width (cube and order variables) is bookkeeping for
+      substitution bounds, not part of the cofibration. Comparing it made the
+      glue face of a square differ from the same face on its boundary line;
+      `ua2 (id A) = refl` needs them equal.
+  - id: FO.1
+    title: reflexivity
+    name: Order
+    status: implemented
+    symbol: face::Solver::consistent
+    tests: [face::order_atoms]
+  - id: FO.2
+    title: transitivity
+    name: Order
+    status: implemented
+    symbol: face::Solver::consistent
+    tests: [face::order_atoms]
+  - id: FO.3
+    title: antisymmetry is consistent
+    name: Order
+    status: implemented
+    symbol: face::Solver::consistent
+    tests: [face::order_atoms]
+  - id: FO.4
+    title: endpoints are bottom and top
+    name: Order
+    status: implemented
+    symbol: face::Solver::consistent
+    tests: [face::endpoints_are_strictly_ordered]
+  - id: FO.5
+    title: strict cycles are unsatisfiable
+    name: Order
+    status: implemented
+    symbol: face::Solver::consistent
+    tests: [face::endpoints_are_strictly_ordered]
+  - id: FO.6
+    title: countermodel search over target branches
+    name: Order
+    status: implemented
+    symbol: face::Solver::countermodel
+    tests: [face_semantics::implication_matches_pointwise_semantics]
+  - id: FO.7
+    title: at most 62 free order coordinates
+    name: Order-Width
+    status: implemented
+    symbol: face::Solver::compile
+    tests: [face::order_coordinate_limit]
+
+  - id: RS.1
+    title: step budget
+    name: Budget
+    status: implemented
+    symbol: core::Budget::spend
+    tests: [limits::step_limit_is_enforced]
+  - id: RS.2
+    title: node budget
+    name: Budget
+    status: implemented
+    symbol: package::replay
+    tests: [limits::node_limit_is_enforced]
+  - id: RS.3
+    title: declaration budget
+    name: Budget
+    status: implemented
+    symbol: package::replay
+    tests: [limits::declaration_limit_is_enforced]
+  - id: RS.4
+    title: byte budget
+    name: Budget
+    status: implemented
+    symbol: package::replay
+    tests: [limits::byte_limit_is_enforced]
+  - id: RS.5
+    title: recursion depth 128
+    name: Budget
+    status: implemented
+    symbol: core::check_depth
+    tests: [limits::deep_type_hits_the_depth_limit]
+  - id: RS.6
+    title: face branch and formula size
+    name: Budget
+    status: implemented
+    symbol: face::Solver::dnf
+    tests: [face::face_branch_limit]
+  - id: RS.7
+    title: face solver budget
+    name: Budget
+    status: implemented
+    symbol: face::Solver::spend
+    tests: [face::face_budget_is_enforced]
+  - id: RS.8
+    title: evaluation memo capacity
+    name: Memo-Hash
+    status: implemented
+    symbol: core::MEMO_CAPACITY, core::MemoHasher
+    tests: [the_evaluation_memos_stay_within_their_capacity, constants_bypass_the_read_back_memo_and_keys_hash_apart]
+    note: >
+      Each memo of KN.10 holds at most 2^18 entries and is emptied when full,
+      which bounds the memory one declaration pins without changing results.
+      Keys are kernel-chosen addresses and levels, hashed multiplicatively
+      (MemoHasher); constants are read back without the memo. Both change
+      cost only (2026-12-12, docs/CHANGES/2026-12-12-memo-hasher.md).
+  - id: RS.9
+    title: normal-form read-back budget; past it the normal form is folded
+    name: Readback
+    status: implemented
+    symbol: package::normal_form, core::Budget::spend
+    tests: [ua_two_sided::a_proof_past_the_read_back_budget_is_recorded_folded, ua_two_sided::a_normal_form_within_the_budget_is_still_computed_in_full, ua_two_sided::a_normal_form_past_the_depth_limit_is_recorded_folded]
+    note: >
+      The normal form is a record of a declaration, not part of its judgement.
+      The full read-back gets 100,000 steps of the replay budget; past them or
+      past the depth limit the body is read back with earlier declarations as
+      atoms (evaluated as if opaque), so only its own redexes reduce. If that
+      fails too, the unbounded full read-back runs, so nothing rule set 12
+      accepted is rejected.
+
+  - id: IN.1
+    title: internal invariant guard
+    status: policy
+    symbol: arena::internal
+    tests: []
+
+  - id: KN.1
+    title: PathP formation
+    status: implemented
+    symbol: check::Checker::synth
+    tests: [paths::path_formation_needs_no_inhabitant, paths::reflexivity_path_is_accepted]
+  - id: KN.2
+    title: path abstraction and application
+    status: implemented
+    symbol: value::Evaluator::apply_dim
+    tests: [paths::path_application_computes, paths::path_identity_function]
+  - id: KN.3
+    title: composition over constant families and top walls
+    status: implemented
+    symbol: value::Evaluator::eval_comp
+    tests: [comp::hcomp_with_top_wall_computes, comp::constant_transport_is_identity, comp::non_constant_family_stays_stuck, comp::comp_requires_rule_version_three]
+  - id: KN.4
+    title: Glue, glue elements, unglue and the ua path
+    status: partial
+    symbol: check::Checker::synth
+    tests: [glue_at_top_reduces_to_partial_type, glue_at_bottom_reduces_to_base_type, ua_path_has_computing_endpoints, four_field_identity_equivalence_is_accepted, four_field_equivalence_with_a_wrong_homotopy_is_rejected, ua_has_computing_endpoints]
+    note: >
+      Four-field equivalences and legacy strict isomorphisms are accepted.
+      Glue composition covers a constant base type without walls. Universe
+      composition with one wall is implemented by KN.7 and several walls are
+      merged by GL.3; a transport along a merged equivalence may stay
+      undecided. See docs/models/UNIVALENCE.md.
+  - id: KN.5
+    title: Glue composition by the five steps of CCHM Appendix A
+    name: Glue-Comp
+    status: implemented
+    symbol: value::Evaluator::eval_comp
+    tests: [transport_along_ua_not_computes, universe_loop_is_distinguishable_from_reflexivity, universe_loop_is_not_convertible_to_reflexivity, transport_along_ua_with_a_complex_base_type, paper_equivalence_glue_transports, glue_composition_reverses_ua, glue_composition_with_a_total_face_is_the_system, glue_composition_with_a_wall_on_the_glue_face, glue_composition_with_the_face_at_the_start]
+    note: >
+      The gluing face must be an endpoint of the composition dimension, the
+      base type must not mention ambient dimensions, and there must be no
+      walls. The composite is the base element mapped by fwd at endpoint 0 or
+      inv at endpoint 1.
+  - id: KN.8
+    title: meta-level fiberPath and pathToEquiv constructors
+    name: Fibre-Path
+    status: implemented
+    symbol: kan::fiber_path
+    tests: [fiber_path_is_well_typed, fiber_path_type_is_well_formed, gamma_is_well_typed_for_an_open_line, path_to_equiv_is_well_typed, omega0_left_endpoint_is_the_path_point, v_neg_at_one_is_the_base_for_bool, fiber_center_is_well_typed]
+    note: >
+      The seven segments of fiberPath and the pair of pathToEquiv are built as
+      core terms and type-checked by the kernel. Their computation relies on
+      the constant constancy walls of u/v/u_neg/v_neg (u(0) x = x, v(1) y = y).
+  - id: KN.6
+    title: Pi, Sigma and Path composition
+    status: implemented
+    symbol: value::Evaluator::eval_comp
+    tests: [pi_composition_transports_the_codomain, pi_composition_with_a_dependent_domain, sigma_composition_transports_both_projections, sigma_composition_with_a_dependent_first_component, path_composition_has_the_endpoint_walls]
+    note: >
+      Pi uses the reversed domain fill A(i or not j); Sigma fills the first
+      projection. Path composition adds both endpoint walls. Compound
+      dimension atoms in faces are compiled to formulas.
+  - id: KN.7
+    title: universe composition and pathToEquiv
+    name: Univ-Comp
+    status: implemented
+    symbol: value::Evaluator::eval_comp
+    tests: [universe_composition_is_a_type, universe_composition_with_a_wall_is_the_glue_type, path_to_equiv_is_well_typed, path_to_equiv_transports_along_ua_not, ua_beta_and_equiv_proof_compute]
+    note: >
+      comp on U, pathToEquiv (ua e) = e and the ua beta path are not
+      implemented. Values stay neutral in those cases.
+  - id: KN.9
+    title: pointwise composition at extension types
+    status: implemented
+    symbol: value::Evaluator::eval
+    tests: [directed::path_concatenation_uses_pointwise_extension_composition]
+    note: >
+      `comp` at `Ext(n, phi, A, walls)` over a family that does not mention the
+      composition dimension computes pointwise,
+      `comp^i Ext(...) = ext-lam d. comp^i A [psi |- w(i) d] (f0 d)`. This makes
+      extension types Kan and is what path concatenation in an arrow type needs.
+  - id: KN.10
+    title: restriction and read-back are shared per declaration
+    name: Memo-Hash
+    status: implemented
+    symbol: value::Evaluator::restrict_dim, value::Evaluator::quote
+    tests: [a_shared_subvalue_is_restricted_once, ua_two_sided::the_univalence_library_replays_in_an_eighth_of_the_budget]
+    note: >
+      Both are functions of the value (immutable) and the level, or the level
+      and target dimension, only. Each is memoised by the source address, kept
+      alive in the memo, so a subvalue shared in the value graph is restricted
+      and read back once and its result is shared in turn. Costs change,
+      results do not: every example replays to byte-identical output.
+
+  - id: CV.11
+    title: face-restricted conversion
+    name: Conv-Face
+    status: implemented
+    symbol: value::Evaluator::conv_under_face
+    tests: [glue_side_condition_is_checked_only_on_the_face]
+    note: >
+      Every DNF branch substitutes cube endpoints into the type and both
+      values. Order faces return Inconclusive.
+  - id: EX.1
+    title: directed interval type, points, order and vertex
+    status: implemented
+    symbol: check::Checker::synth
+    tests: [directed::two_elimination_computes, directed::order_arrow_is_non_invertible]
+  - id: EX.2
+    title: extension types
+    name: Hom-Ext
+    status: implemented
+    symbol: check::Checker::synth
+    tests: [directed::directed_arrow_endpoints, directed::hom_endpoint_mismatch_is_rejected, directed::hom_is_an_extension_type]
+    note: >
+      `hom(A,x,y)` is the one-dimensional extension type
+      `Ext(1, ∂Δ¹, λi.A, [(i ≤ 0 ↦ x), (1 ≤ i ↦ y)])`; the values live only in
+      `Val::Ext` and `Val::ExtLam`, so the hom fragment has a single semantics.
+      General shapes are EX.3–EX.9.
+  - id: EX.3
+    title: extension formation
+    name: Ext
+    status: implemented
+    symbol: check::Checker::synth
+    tests: [directed::ext_formation_and_endpoints, directed::ext_shape_of_the_simplex_is_well_formed]
+    note: >
+      `Ext(n, φ, A, walls)` with `n ≤ 3`; the family and every wall are checked
+      in the context of `n` directed dimensions, and every wall tope must imply
+      `φ`. Each wall term is checked against the family restricted by the
+      endpoints its DNF branch pins in.
+  - id: EX.4
+    title: extension introduction and boundary
+    name: Ext
+    status: implemented
+    symbol: check::Checker::check_ext_lam
+    tests: [directed::ext_boundary_is_checked_on_its_face_only, directed::ext_wrong_boundary_is_rejected, ext_boundary_computes_for_a_neutral]
+    note: >
+      The body is checked in the shape context; then, for every wall branch, the
+      body and the wall term are restricted by the branch endpoints and compared
+      at the restricted family. Off the face the body is unconstrained.
+  - id: EX.5
+    title: extension elimination
+    name: Ext
+    status: implemented
+    symbol: check::Checker::synth
+    tests: [directed::ext_formation_and_endpoints, ext_boundary_computes_for_a_neutral]
+    note: >
+      The dimension list must have exactly the arity; the result type is the
+      family at those dimensions.
+  - id: EX.6
+    title: extension eta
+    name: Ext
+    status: implemented
+    symbol: ext::conv_ext
+    tests: [ext_eta_expansion_converts]
+  - id: EX.7
+    title: extension boundary equations
+    name: Ext
+    status: implemented
+    symbol: ext::conv_under_tope
+    tests: [ext_boundary_computes_for_a_neutral, directed::ext_boundary_is_checked_on_its_face_only]
+    note: >
+      On an endpoint assignment that satisfies a wall tope the application
+      computes to the wall term at that assignment; elsewhere it stays neutral.
+  - id: EX.8
+    title: tope well-formedness and arity bounds
+    name: Tope-Wf
+    status: implemented
+    symbol: ext::eval_tope
+    tests: [directed::ext_rejects_negation, directed::ext_rejects_arity_above_three]
+  - id: EX.12
+    title: shape tope-disjunction elimination and pointwise shape composition
+    name: Shape-Or
+    status: implemented
+    symbol: check::Checker::check_srec_or
+    tests: [assoc::the_library_replays_and_contains_the_associativity_theorem, assoc::composition_of_paths_in_a_shape_type_is_available]
+    note: >
+      `(srec-or phi psi a b)` over shape topes; agreement on `phi and psi` is
+      checked by substituting the branch's endpoint facts and identifications
+      into both branch terms. `comp` at a `text(...)` family computes pointwise
+      in the shape variables, so path concatenation is available in shape types.
+  - id: EX.11
+    title: extension types over the interval type (shape)
+    name: Shape
+    status: implemented
+    symbol: text::eval_text_type
+    tests: [assoc::the_theorem_applies_at_concrete_data_with_the_claimed_type, text::shape_application_computes_on_a_wall, text::the_forgetful_map_to_the_function_type_is_definitional, text::shape_eta_makes_abstractions_equal_to_their_application, text::a_wall_outside_the_shape_is_rejected, text::a_shape_argument_must_be_an_element_of_two, text::a_shape_tope_may_only_name_its_own_variables, text::shape_application_arity_is_checked]
+    note: >
+      `TExt(n, phi, A, walls)` binds ordinary variables of type `Two`; elements are
+      ordinary functions (`lam t. h t` is the forgetful map to the function type,
+      applied by substitution), walls are checked per DNF branch of the face, and
+      a shape abstraction's body is checked under the shape's tope. Shape topes
+      are `ext::Tope` over absolute ordinal levels with atoms restricted to shape
+      variables and the two endpoints. This is the shape-as-type layer required by
+      the associativity plan; see docs/models/TEXT.md.
+  - id: EX.10
+    title: tope-disjunction elimination (rec-or)
+    name: Tope-Or
+    status: implemented
+    symbol: check::Checker::check_rec_or
+    tests: [directed::rec_or_rejects_a_partial_split, directed::rec_or_rejects_disagreeing_branches, directed::connection_square_computes_through_the_second_branch, directed::tope_contexts_are_assumed_only_inside_walls, directed::arrows_are_not_elements_of_the_function_type_over_two]
+    note: >
+      `(rec-or phi psi a b)` with `phi or psi` holding in the current tope
+      context (validity when there is none): both branches share a type and
+      agree wherever both topes hold. Tope assumptions are pushed only for
+      wall branches of extension walls, which are used only on their face. A decided tope
+      selects its branch; otherwise the value is a stuck canonical form, so the
+      rule is total-function semantics. The contextual form of Riehl-Shulman
+      fig:tope-or (branches typed under a tope context) and `thm:exten-union`
+      remain out of scope; see docs/models/DIRECTED.md section 5.
+  - id: EX.9
+    title: tope solver is sound and complete for the strict interval
+    status: implemented
+    symbol: ext::Tope
+    tests: [all_conjunctions_of_two_coordinates_match_brute_force, all_pairs_of_sampled_disjunctions_match_brute_force, branch_assignments_agree_with_models, endpoints_and_the_strict_interval, substitution_and_conjunction]
+  - id: DR.1
+    title: the 2-simplex and its boundary as an extension type
+    status: implemented
+    symbol: examples/directed.ht (hom2)
+    tests: [directed::directed_library_cold_replay, directed::ext_shape_of_the_simplex_is_well_formed]
+  - id: DR.2
+    title: the Segal condition as a contractibility predicate
+    status: implemented
+    symbol: examples/directed.ht (is-segal)
+    tests: [directed::directed_library_cold_replay, directed::segal_composition_and_unit]
+  - id: DR.3
+    title: composition as the centre of the contractible composite type
+    status: implemented
+    symbol: examples/directed.ht (compose)
+    tests: [directed::segal_composition_and_unit]
+  - id: DR.4
+    title: left and right unit laws by the contraction at a degenerate 2-simplex
+    status: implemented
+    symbol: examples/directed.ht (comp-unit-left, comp-unit-right)
+    tests: [directed::segal_composition_and_unit]
+  - id: DR.5
+    title: associativity of composition
+    status: partial
+    symbol: examples/directed.ht (segal-associativity)
+    tests: [directed::segal_associativity_is_a_named_obligation]
+    note: >
+      In examples/directed.ht the statement type-checks as an opaque
+      obligation, and no proved item there refers to it. The associativity
+      theorem is proved without an axiom in the shape layer, in
+      examples/text-directed.ht (EX.11, EX.12).
+  - id: DR.6
+    title: C01, the arrow of 2 is not invertible
+    status: implemented
+    symbol: examples/directed.ht (hom-strict, arrow-not-invertible)
+    tests: [directed::arrow_is_not_invertible]
+    note: >
+      Depends on the disclosed shape axiom `hom-strict` (no simplex from 1 to
+      0); the bimplicial model argument is in docs/models/DIRECTED.md.
+  - id: DR.7
+    title: C02, 2 is not discrete
+    status: partial
+    symbol: examples/directed.ht (two-not-discrete)
+    tests: [directed::two_is_not_discrete]
+    note: >
+      The proof is derived (path reversal plus the inverse read off the
+      contractible fibre), but it uses the C01 shape axiom. It is therefore
+      conditional, not internal; see docs/models/DIRECTED.md §4.
+  - id: DR.8
+    title: discreteness and Rezk completeness predicates
+    status: implemented
+    symbol: examples/directed.ht (is-discrete, is-rezk)
+    tests: [directed::directed_library_cold_replay, directed::two_is_not_discrete]
+  - id: DL.1
+    title: declaration classes expand to a sigma record type
+    status: implemented
+    symbol: decl::expand
+    tests: [decl::category_declaration_expands_and_replays, decl::every_declaration_class_expands]
+  - id: DL.2
+    title: field terms build the record value; missing terms become obligations
+    status: implemented
+    symbol: decl::expand
+    tests: [decl::missing_field_term_becomes_an_obligation]
+  - id: DL.3
+    title: field names are checked against the class skeleton
+    status: implemented
+    symbol: decl::expand
+    tests: [decl::unknown_field_is_rejected]
+  - id: DL.4
+    title: obligations are opaque declarations with stable names
+    status: implemented
+    symbol: decl::expand
+    tests: [decl::category_declaration_expands_and_replays, decl::samples_replay_from_a_cold_snapshot]
+  - id: DL.5
+    title: obligations file written by compile and read back by the driver
+    status: implemented
+    symbol: hyperion-cli (compile, obligations)
+    tests: [obligations::compile_writes_and_obligations_reads_back]
+  - id: DL.6
+    title: the expanded package replays from a cold snapshot
+    status: implemented
+    symbol: hyperion-front (compile_with_obligations)
+    tests: [decl::category_declaration_expands_and_replays, decl::samples_replay_from_a_cold_snapshot]
+  - id: CV.12
+    title: neutral paths and extensions carry their type
+    name: Neutral-Type
+    status: implemented
+    symbol: value::neutral_typed
+    tests: [ext_eta_expansion_converts]
+    note: >
+      A neutral created for a bound variable records its type. Path application
+      at an endpoint then computes the recorded endpoint, which is the
+      judgemental equation of CCHM; restriction re-tests the endpoints.
+  - id: GL.3
+    title: a system splits on a face and merges into one glue
+    name: Split-Merge
+    status: implemented
+    symbol: fsplit::universe_composition, fsplit::eval
+    tests: [univalence_total::multi_wall_composition_replays, univalence_total::ua_beta_holds_definitionally]
+    note: >
+      `fsplit φ a b` is `a` where the face holds and `b` elsewhere, the partial
+      element syntax CCHM systems need. A universe composition over several
+      walls folds its faces with `or` and its types and equivalences into a
+      chain of splits, so `Glue` keeps its single-face shape and the appendix A
+      composition, `unglue` and conversion stay generic. The boundary equations
+      `(Glue|φₖ) ≡ Eₖ(1)` hold definitionally.
+  - id: GL.4
+    title: walls of a system agree where their faces overlap
+    name: Comp-Overlap
+    status: implemented
+    symbol: fsplit::check_system, fsplit::system_is_compatible
+    tests: [system::overlapping_walls_must_agree, system::universe_walls_that_disagree_on_their_overlap_are_rejected, univalence_total::multi_wall_composition_replays]
+    note: >
+      The type checker enforces the condition on every composite: on each
+      branch of `φⱼ ∧ φₖ` both sides are computed in the restricted
+      environment, with the composition dimension fresh, and compared in the
+      restricted family. The universe merge re-checks it before it fires and
+      stays stuck when the check fails. Conversion sees the restricted sides
+      because a restricted stuck composite runs its rules again (CV.16).
+  - id: CV.13
+    title: a stuck composition is a neutral head
+    name: Neutral-Comp
+    status: implemented
+    symbol: fsplit::stuck_head
+    tests: [univalence_total::univalence_round_trip_replays]
+    note: >
+      `comp` in a neutral family cannot reduce, but it is still a value of the
+      family's top face, so eliminating it yields a neutral instead of an
+      error. This is what lets `isPropIsContr` apply its contraction to a
+      composite.
+  - id: CV.14
+    title: face solving bounds dimensions by the values in scope
+    status: implemented
+    symbol: value::dim_bound, face::Dim::level_bound
+    tests: [univalence_total::univalence_round_trip_replays]
+    note: >
+      The entry count of an environment is not an upper bound on the dimension
+      levels a closure can capture; the bound takes the larger of the count
+      and the highest level appearing in the environment.
+  - id: CV.15
+    title: composition in a set is its base when every wall ends at the base
+    name: Comp-Discrete
+    status: implemented
+    symbol: value::Evaluator::eval_comp (Bool/Nat)
+    tests: [univalence_total::multi_wall_composition_replays]
+    note: >
+      Bool and Nat are discrete: a composite whose base is neutral reduces to
+      the base when each active wall already reaches it at the top. Conservative
+      in the same direction as the constructor comparison; it is what lets the
+      two sides of a system be compared where both faces hold.
+  - id: CV.16
+    title: a restricted stuck composite runs its rules again
+    name: Comp-Restrict
+    status: implemented
+    symbol: fsplit::resume, fsplit::restrict_stuck, value::Evaluator::restrict_dim
+    tests: [system::a_restricted_stuck_composite_computes, univalence::composition_walls_are_checked_on_their_face]
+    note: >
+      Restriction can decide a wall face (top at `i = 1`, or empty) or turn a
+      neutral family into a type former or a set, so the composition rules run
+      again on the restricted closures, the base joining the environment as
+      its nearest entry. A stuck head of a neutral is restricted too and the
+      spine replayed on the result. The recorded subject type of a path or
+      extension application is restricted with the value, and kept on the
+      subject when the dimension is not yet an endpoint, so a later
+      restriction still reaches the endpoints.
+  - id: CV.17
+    title: equal normal forms are equal types
+    status: implemented
+    symbol: check::Checker::check
+    tests: [univalence_total::propext_is_a_theorem]
+    note: >
+      Before a type mismatch is reported, both types are read back; terms are
+      interned, so equal handles are one normal form, and every value is
+      definitionally its read-back. Catches what the structural comparison of
+      glue types misses (`hprop-ext`).
+  - id: CV.18
+    title: HIT types and constructors compare along their telescopes
+    status: implemented
+    symbol: hit::conv_type, hit::conv_value
+    tests: [hit::the_hit_library_replays]
+    note: >
+      Two HIT types are equal when their parameters are, each at its type in
+      the parameter telescope; two constructors when they are the same
+      constructor at the same dimensions with equal arguments at their types.
+      Formal compositions and stuck forms compare by normal form.
+  - id: CV.19
+    title: conversion through a system split
+    name: Conv-Split
+    status: implemented
+    symbol: conv::Evaluator::conv_split
+    tests: [ua_two_sided::a_split_whose_branches_agree_is_that_value, ua_two_sided::a_split_whose_branches_differ_is_not_converted]
+    note: >
+      `fsplit phi l r` equals `v` when both branches equal `v`, and two splits
+      over one face are equal when their branches are. It only adds
+      equalities; an undecided split falls through to the ordinary
+      comparison. The two-sided ua needs it where its glue face is total.
+  - id: HIT.0
+    title: declaration nodes and the internal parameter projection stay out of terms
+    status: implemented
+    symbol: hit::eval, check::Checker::synth, package::decode_into
+    tests: [comp::the_internal_hit_parameter_tag_is_rejected_in_packages]
+    note: >
+      `data` and `ctor` nodes only occur as a declaration body; `hparam` is
+      built by the kernel for transport in moving families and is rejected in
+      packages (FMT.4).
+  - id: HIT.1
+    title: a HIT is declared as Π params. U level with a list of constructors
+    status: implemented
+    symbol: hit::check_data
+    tests: [hit::the_hit_library_replays]
+    note: >
+      The declaration is visible to its own constructors while it is checked
+      (`Evaluator::pending`), so argument types and boundaries may mention it.
+      Semantics: Coquand, Huber, Mörtberg, LICS 2018, §2–3.
+  - id: HIT.2
+    title: constructor boundaries are the whole cube, in the schema, compatible
+    name: Hit-Bdry
+    status: implemented
+    symbol: hit::check_boundary, hit::in_grammar, hit::make_con, hit::synth_con
+    tests: [hit::a_boundary_must_be_the_whole_cube, hit::a_boundary_must_stay_in_the_schema, hit::boundary_walls_must_agree_at_the_corners, hit::a_constructor_reduces_on_its_boundary, hit::constructors_take_their_arguments]
+    note: >
+      The union of the wall faces is exactly ∂r⃗; a wall is a recursive
+      argument, a path application of a recursive path argument, or an
+      earlier constructor at the same parameters; two walls agree where they
+      meet. A constructor on a boundary face is its boundary.
+  - id: HIT.3
+    title: strict positivity
+    name: Hit-Pos
+    status: implemented
+    symbol: hit::classify
+    tests: [hit::the_type_must_occur_strictly_positively, hit::a_path_argument_must_join_recursive_arguments]
+    note: >
+      The HIT occurs in an argument type only as H(params), or as a path in
+      H(params) between two earlier recursive arguments; other argument types
+      live in the HIT's universe or below.
+  - id: HIT.5
+    title: dependent elimination with computation on constructors and hcomp
+    name: Hit-Elim
+    status: implemented
+    symbol: hit::synth_elim, hit::elim
+    tests: [hit::a_case_must_match_the_boundary, hit::transport_along_loop_is_not, hit::the_hit_library_replays]
+    note: >
+      One case per constructor, of type Π args. Π ihs. (iterated path over the
+      motive whose sides are the boundary through the earlier cases). The
+      eliminator computes on constructors and on the formal hcomp,
+      `f (hcomp [φ ↦ u] u0) = comp M(hfill) [φ ↦ f u] (f u0)` (CHM §3.3.1).
+  - id: TY.26
+    title: transport with a face, trans^i A ψ a
+    name: Transp
+    status: implemented
+    symbol: hit::synth_htrans, hit::trans
+    tests: [hit::htrans_needs_a_family_constant_on_its_face, hit::the_hit_library_replays, hit::composition_in_a_constant_hit_family_is_a_formal_hcomp]
+    note: >
+      The family must be constant on ψ. In a moving HIT family it computes by
+      cases (CHM §3.4: telescope transFill, then the hcomp correction of a
+      higher constructor; hcomp commutes); in a constant HIT family it is the
+      identity; elsewhere it is `comp^i A [ψ ↦ a] a`. Composition in a moving
+      HIT family is `hcomp [φ ↦ squeeze u] (trans u0)`.

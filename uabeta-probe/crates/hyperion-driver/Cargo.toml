@@ -1,0 +1,16 @@
+[package]
+name = "hyperion-driver"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "Hyperion-TT untrusted driver: parallel checking, content-addressed cache, benchmarks"
+
+[dependencies]
+hyperion-kernel = { path = "../hyperion-kernel" }
+hyperion-front = { path = "../hyperion-front" }
+
+[[bin]]
+name = "hyperion-bench"
+path = "src/bin/bench.rs"

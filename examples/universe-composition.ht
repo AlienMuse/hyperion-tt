@@ -1,0 +1,34 @@
+; Multi-wall composition in the universe (CCHM §7.1, GL.3).
+;
+; `comp^i U [φ₁ ↦ E₁, …, φₙ ↦ Eₙ] A0` is the glue type
+;
+;   Glue [φ₁ ∨ … ∨ φₙ ↦ (T, f)] A0,   T = fsplit φ₁ E₁(1) (… Eₙ(1)),
+;
+; and the boundary equations `(Glue|φₖ) ≡ Eₖ(1)` hold definitionally.
+; Two walls with *different* endpoints therefore type a genuine path in `U`.
+
+; A path A → Bool and a path A → Nat: the two walls disagree everywhere, so
+; their faces are disjoint (`j = 0` and `j = 1`) and the system is compatible.
+(def boundary
+  (pi (A (U 0)) (pi (P (path (i) (U 0) A Bool)) (pi (Q (path (i) (U 0) A Nat))
+    (path (j) (U 0) Bool Nat))))
+  (lam (A) (lam (P) (lam (Q) (plam (j)
+    (comp (i) (U 0) A
+      (wall (eq j 0) (papp P i)
+      (wall (eq j 1) (papp Q i) []))))))))
+
+; The composite is a path with the walls' top faces as its endpoints: this
+; term only type-checks because both boundary equations hold definitionally.
+; A self-loop at Bool built from two walls; transport still types.
+(def refl-u (pi (A (U 0)) (path (i) (U 0) A A)) (lam (A) (plam (i) A)))
+(def loop (path (j) (U 0) Bool Bool)
+  (plam (j)
+    (comp (i) (U 0) Bool
+      (wall (eq j 0) (papp (refl-u Bool) i)
+      (wall (eq j 1) (papp (refl-u Bool) i) [])))))
+(def transported Bool (comp (j) (papp loop j) true []))
+
+; A system split is a partial element: with a decided face it reduces to
+; the chosen branch. On every point the face (k = 0) or (k != 0) is top, so
+; the left branch is taken.
+(def chosen (path (k) Bool true true) (plam (k) (system true false (or (eq k 0) (not (eq k 0))))))

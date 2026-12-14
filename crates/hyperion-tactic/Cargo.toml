@@ -1,0 +1,17 @@
+[package]
+name = "hyperion-tactic"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "Hyperion-TT untrusted tactic engine: goal refinement, Kan boundary search, Segal composition search"
+
+[dependencies]
+hyperion-kernel = { path = "../hyperion-kernel" }
+hyperion-front = { path = "../hyperion-front" }
+hyperion-driver = { path = "../hyperion-driver" }
+hyperion-accel = { path = "../hyperion-accel" }
+
+[lints.rust]
+unsafe_code = "forbid"

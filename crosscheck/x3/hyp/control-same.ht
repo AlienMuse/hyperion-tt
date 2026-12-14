@@ -1,0 +1,3 @@
+; Control: the same relabelling at the SAME orientation must be accepted.
+(def same (pi (A (U 0)) (pi (x A) (pi (y A) (pi (p (hom A x y)) (hom A x y)))))
+  (lam (A) (lam (x) (lam (y) (lam (p) (hom-lam (i) (ext-app p i)))))))

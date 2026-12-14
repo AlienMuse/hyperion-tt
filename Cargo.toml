@@ -1,0 +1,9 @@
+[workspace]
+resolver = "3"
+members = ["crates/hyperion-kernel", "crates/hyperion-front", "crates/hyperion-cli", "crates/hyperion-driver", "crates/hyperion-tactic", "crates/hyperion-accel"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.100.1"
+license = "Apache-2.0"

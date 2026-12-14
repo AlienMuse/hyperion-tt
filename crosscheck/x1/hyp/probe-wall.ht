@@ -1,0 +1,3 @@
+; Probe 2 (GL.4 gap): comp^i Bool [j=0 |-> true, j=1 |-> false] true : Path Bool true false
+(def p2 (path (j) Bool true false)
+  (plam (j) (comp (i) Bool true (wall (eq j 0) true (wall (eq j 1) false [])))))

@@ -1,0 +1,211 @@
+; Directed library: Riehl–Shulman synthetic ∞-categories over the kernel.
+; Model record: docs/models/DIRECTED.md (C1-5).
+; Obligations introduced here are listed in docs/models/DIRECTED.md §5.
+
+; Contractibility: Σ(c : A). Π(y : A). Path A c y.
+(def is-contr (pi (A (U 0)) (U 0))
+  (lam (A)
+    (sigma (c A) (pi (y A) (path (k) A c y)))))
+
+; The 2-simplex Δ² and its boundary ∂Δ² as an extension type.
+; Coordinates (i j) mean t₁ = i and t₂ = j with j ≤ i.
+(def hom2
+  (pi (A (U 0))
+    (pi (x A) (pi (y A) (pi (z A)
+      (pi (f (hom A x y)) (pi (g (hom A y z)) (pi (h (hom A x z)) (U 0))))))))
+  (lam (A) (lam (x) (lam (y) (lam (z) (lam (f) (lam (g) (lam (h)
+    (ext (i j)
+      (tope-or (tope-le j d0)
+        (tope-or (tope-and (tope-le j i) (tope-le i j))
+          (tope-le d1 i)))
+      A
+      (wall (tope-le j d0) (ext-app f i)
+        (wall (tope-and (tope-le j i) (tope-le i j)) (ext-app h i)
+          (wall (tope-le d1 i) (ext-app g j) []))))))))))))
+
+; The Segal condition: every composable pair has a contractible type of
+; composites.
+(def is-segal (pi (A (U 0)) (U 0))
+  (lam (A)
+    (pi (x A) (pi (y A) (pi (z A)
+      (pi (f (hom A x y)) (pi (g (hom A y z))
+        (is-contr (sigma (h (hom A x z)) (hom2 A x y z f g h))))))))))
+
+; The composite (named `compose`: `comp` is a core constructor), the first
+; projection of the centre.
+(def compose
+  (pi (A (U 0))
+    (pi (x A) (pi (y A) (pi (z A)
+      (pi (f (hom A x y)) (pi (g (hom A y z)) (pi (s (is-segal A)) (hom A x z))))))))
+  (lam (A) (lam (x) (lam (y) (lam (z) (lam (f) (lam (g) (lam (s)
+    (fst (fst (app (app (app (app (app s x) y) z) f) g)))))))))))
+
+; The degenerate 2-simplex witnessing `f` as a composite of `id` and `f`.
+(def degenerate
+  (pi (A (U 0)) (pi (x A) (pi (y A) (pi (f (hom A x y))
+    (hom2 A x x y (hom-lam (i) x) f f)))))
+  (lam (A) (lam (x) (lam (y) (lam (f)
+    (ext-lam (i j) (ext-app f j)))))))
+
+; The identity arrow: the constant map.
+(def idarr (pi (A (U 0)) (pi (x A) (hom A x x)))
+  (lam (A) (lam (x) (hom-lam (i) x))))
+
+; Left unit: composing the identity with `f` is `f`, by the contraction at the
+; degenerate 2-simplex.
+(def comp-unit-left
+  (pi (A (U 0)) (pi (x A) (pi (y A) (pi (f (hom A x y)) (pi (s (is-segal A))
+    (path (k) (hom A x y) (compose A x x y (idarr A x) f s) f))))))
+  (lam (A) (lam (x) (lam (y) (lam (f) (lam (s)
+    (plam (k)
+      (fst (papp
+        (app
+          (snd (app (app (app (app (app s x) x) y) (idarr A x)) f))
+          (pair f (degenerate A x y f)))
+        k)))))))))
+
+; Right unit: composing `f` with the identity is `f`, at the degenerate
+; 2-simplex with `g = id`.
+(def degenerate-right
+  (pi (A (U 0)) (pi (x A) (pi (y A) (pi (f (hom A x y))
+    (hom2 A x y y f (hom-lam (i) y) f)))))
+  (lam (A) (lam (x) (lam (y) (lam (f)
+    (ext-lam (i j) (ext-app f i)))))))
+
+(def comp-unit-right
+  (pi (A (U 0)) (pi (x A) (pi (y A) (pi (f (hom A x y)) (pi (s (is-segal A))
+    (path (k) (hom A x y) (compose A x y y f (idarr A y) s) f))))))
+  (lam (A) (lam (x) (lam (y) (lam (f) (lam (s)
+    (plam (k)
+      (fst (papp
+        (app
+          (snd (app (app (app (app (app s x) y) y) f) (idarr A y)))
+          (pair f (degenerate-right A x y f)))
+        k)))))))))
+
+; The arrow of `2` is not invertible. This is the disclosed shape axiom of
+; C01: the strict interval has no simplex from 1 to 0.
+(axiom hom-strict (pi (p (hom Two two1 two0)) Empty))
+
+(def arrow-not-invertible (pi (g (hom Two two1 two0)) Empty)
+  (lam (g) (hom-strict g)))
+
+; A homotopy equivalence (paper style).
+(def is-equiv
+  (pi (A (U 0)) (pi (B (U 0)) (pi (f (pi (x A) B)) (U 0))))
+  (lam (A) (lam (B) (lam (f)
+    (pi (y B) (is-contr (sigma (x A) (path (k) B (f x) y))))))))
+
+; Discreteness: every arrow is a path, by a supplied map that is an
+; equivalence.
+(def is-discrete (pi (A (U 0)) (U 0))
+  (lam (A)
+    (sigma (idtoarr (pi (x A) (pi (y A) (pi (f (hom A x y)) (path (k) A x y)))))
+      (pi (x A) (pi (y A) (is-equiv (hom A x y) (path (k) A x y) (idtoarr x y)))))))
+
+; C02: `2` is not discrete. The arrow `vertex : hom 2 0 1` becomes a path
+; `p : 0 = 1`; its reversal contradicts the shape axiom through the inverse
+; of the equivalence at `(1, 0)`, read off the contractible fibre.
+; The path from `0` to `1` obtained from the arrow `vertex` (outside the
+; cubical binder, to respect the separation discipline).
+(def two-path (pi (d (is-discrete Two)) (path (k) Two two0 two1))
+  (lam (d)
+    (app (app (app (fst d) two0) two1) (hom-lam (i) (vertex i)))))
+
+(def two-not-discrete (pi (d (is-discrete Two)) Empty)
+  (lam (d)
+    (hom-strict
+      (fst
+        (fst
+          (app
+            (app (app (snd d) two1) two0)
+            (plam (k) (papp (two-path d) (dnot k)))))))))
+; Rezk completeness: a Segal type in which every arrow is a path, by a
+; supplied map that is an equivalence. `is-rezk` packages both layers.
+(def is-rezk (pi (A (U 0)) (U 0))
+  (lam (A)
+    (sigma (s (is-segal A))
+      (sigma (idtoarr (pi (x A) (pi (y A) (pi (f (hom A x y)) (path (k) A x y)))))
+        (pi (x A) (pi (y A) (is-equiv (hom A x y) (path (k) A x y) (idtoarr x y))))))))
+
+; OBLIGATION (associativity of composition): the triple composite is
+; associative. The statement type-checks; the proof needs the 3-simplex
+; boundary and a double contraction and is not closed in this round. It is an
+; opaque declaration and no proved item refers to it.
+(axiom segal-associativity
+  (pi (A (U 0))
+    (pi (s (is-segal A))
+      (pi (w A)
+        (pi (x A)
+          (pi (y A)
+            (pi (z A)
+              (pi (f (hom A w x))
+                (pi (g (hom A x y))
+                  (pi (h (hom A y z))
+                    (path (k) (hom A w z)
+                      (compose A w y z (compose A w x y f g s) h s)
+                      (compose A w x z f (compose A x y z g h s) s))))))))))))
+
+; Cor 2.6, layer 1: arrows of a function type are pointwise arrows.
+(def hom-pi
+  (pi (A (U 0)) (pi (F (pi (s Two) A)) (pi (G (pi (s Two) A)) (pi (f (hom (pi (s Two) A) F G)) (pi (s Two) (hom A (app F s) (app G s)))))))
+  (lam (A) (lam (F) (lam (G) (lam (f) (lam (s) (ext-lam (i) (app (ext-app f i) s))))))))
+
+(def hom-pi-inv
+  (pi (A (U 0)) (pi (F (pi (s Two) A)) (pi (G (pi (s Two) A)) (pi (g (pi (s Two) (hom A (app F s) (app G s)))) (hom (pi (s Two) A) F G)))))
+  (lam (A) (lam (F) (lam (G) (lam (g) (ext-lam (i) (lam (s) (ext-app (app g s) i))))))))
+
+(def hom-pi-round-trip
+  (pi (A (U 0)) (pi (F (pi (s Two) A)) (pi (G (pi (s Two) A)) (pi (g (pi (s Two) (hom A (app F s) (app G s)))) (path (k) (pi (s Two) (hom A (app F s) (app G s))) g (hom-pi A F G (hom-pi-inv A F G g)))))))
+  (lam (A) (lam (F) (lam (G) (lam (g) (plam (k) g))))))
+
+; Cor 2.6, layer 2: 2-simplices of a function type are pointwise.
+(def hom2-pi
+  (pi (A (U 0)) (pi (F (pi (s Two) A)) (pi (G (pi (s Two) A)) (pi (H (pi (s Two) A)) (pi (f (hom (pi (s Two) A) F G)) (pi (g (hom (pi (s Two) A) G H)) (pi (h (hom (pi (s Two) A) F H)) (pi (cell (hom2 (pi (s Two) A) F G H f g h)) (pi (s Two) (hom2 A (app F s) (app G s) (app H s) (app (hom-pi A F G f) s) (app (hom-pi A G H g) s) (app (hom-pi A F H h) s)))))))))))
+  (lam (A) (lam (F) (lam (G) (lam (H) (lam (f) (lam (g) (lam (h) (lam (cell) (lam (s) (ext-lam (i j) (app (ext-app cell i j) s))))))))))))
+
+(def hom2-pi-inv
+  (pi (A (U 0)) (pi (F (pi (s Two) A)) (pi (G (pi (s Two) A)) (pi (H (pi (s Two) A)) (pi (f (hom (pi (s Two) A) F G)) (pi (g (hom (pi (s Two) A) G H)) (pi (h (hom (pi (s Two) A) F H)) (pi (cells (pi (s Two) (hom2 A (app F s) (app G s) (app H s) (app (hom-pi A F G f) s) (app (hom-pi A G H g) s) (app (hom-pi A F H h) s)))) (hom2 (pi (s Two) A) F G H f g h)))))))))
+  (lam (A) (lam (F) (lam (G) (lam (H) (lam (f) (lam (g) (lam (h) (lam (cells) (ext-lam (i j) (lam (s) (ext-app (app cells s) i j))))))))))))
+
+; Cor 2.6, layer 3: a pointwise contractible family has a contractible
+; product.
+(def is-contr-pi
+  (pi (C (pi (s Two) (U 0))) (pi (cs (pi (s Two) (is-contr (C s)))) (is-contr (pi (s Two) (C s)))))
+  (lam (C) (lam (cs) (pair (lam (s) (fst (app cs s))) (lam (y) (plam (k) (lam (s) (papp (app (snd (app cs s)) (app y s)) k))))))))
+
+; Cor 2.6, layer 4: the composite type of a function type curries.
+(def pi-curry-to
+  (pi (A (U 0)) (pi (F (pi (x Two) A)) (pi (G (pi (x Two) A)) (pi (H (pi (x Two) A)) (pi (alpha (hom (pi (x Two) A) F G)) (pi (beta (hom (pi (x Two) A) G H)) (pi (p (sigma (g (hom (pi (x Two) A) F H)) (hom2 (pi (x Two) A) F G H alpha beta g))) (pi (x Two) (sigma (h (hom A (app F x) (app H x))) (hom2 A (app F x) (app G x) (app H x) (app (hom-pi A F G alpha) x) (app (hom-pi A G H beta) x) h))))))))))
+  (lam (A) (lam (F) (lam (G) (lam (H) (lam (alpha) (lam (beta) (lam (p) (lam (x) (pair (app (hom-pi A F H (fst p)) x) (app (hom2-pi A F G H alpha beta (fst p) (snd p)) x)))))))))))
+
+(def pi-curry-from
+  (pi (A (U 0)) (pi (F (pi (x Two) A)) (pi (G (pi (x Two) A)) (pi (H (pi (x Two) A)) (pi (alpha (hom (pi (x Two) A) F G)) (pi (beta (hom (pi (x Two) A) G H)) (pi (q (pi (x Two) (sigma (h (hom A (app F x) (app H x))) (hom2 A (app F x) (app G x) (app H x) (app (hom-pi A F G alpha) x) (app (hom-pi A G H beta) x) h)))) (sigma (g (hom (pi (x Two) A) F H)) (hom2 (pi (x Two) A) F G H alpha beta g)))))))))
+  (lam (A) (lam (F) (lam (G) (lam (H) (lam (alpha) (lam (beta) (lam (q) (pair (hom-pi-inv A F H (lam (x) (fst (app q x)))) (hom2-pi-inv A F G H alpha beta (hom-pi-inv A F H (lam (x) (fst (app q x)))) (lam (x) (snd (app q x)))))))))))))
+
+; Cor 2.6: the function type of a Segal type is Segal. The currying maps
+; are strict isomorphisms (their round trips are definitional), so the
+; contraction transfers without path concatenation.
+(def is-segal-pi
+  (pi (A (U 0)) (pi (s (is-segal A)) (is-segal (pi (x Two) A))))
+  (lam (A) (lam (s) (lam (F) (lam (G) (lam (H) (lam (alpha) (lam (beta) (pair (app (pi-curry-from A F G H alpha beta) (fst (is-contr-pi (lam (x) (sigma (h (hom A (app F x) (app H x))) (hom2 A (app F x) (app G x) (app H x) (app (hom-pi A F G alpha) x) (app (hom-pi A G H beta) x) h))) (lam (x) (app (app (app (app (app s (app F x)) (app G x)) (app H x)) (app (hom-pi A F G alpha) x)) (app (hom-pi A G H beta) x)))))) (lam (d) (plam (k) (app (pi-curry-from A F G H alpha beta) (papp (app (snd (is-contr-pi (lam (x) (sigma (h (hom A (app F x) (app H x))) (hom2 A (app F x) (app G x) (app H x) (app (hom-pi A F G alpha) x) (app (hom-pi A G H beta) x) h))) (lam (x) (app (app (app (app (app s (app F x)) (app G x)) (app H x)) (app (hom-pi A F G alpha) x)) (app (hom-pi A G H beta) x))))) (app (pi-curry-to A F G H alpha beta) d)) k)))))))))))))
+
+; Composites are unique: any 2-cell witness for a pair is path-equal to the
+; chosen composite.
+(def comp-unique
+  (pi (A (U 0)) (pi (s (is-segal A)) (pi (x A) (pi (y A) (pi (z A) (pi (f (hom A x y)) (pi (g (hom A y z)) (pi (h (hom A x z)) (pi (w (hom2 A x y z f g h)) (path (k) (hom A x z) h (compose A x y z f g s)))))))))))
+  (lam (A) (lam (s) (lam (x) (lam (y) (lam (z) (lam (f) (lam (g) (lam (h) (lam (w) (plam (k) (fst (papp (app (snd (app (app (app (app (app s x) y) z) f) g)) (pair h w)) (dnot k))))))))))))))
+
+; Tope-disjunction elimination (Riehl-Shulman fig:tope-or), used on a
+; disjunction that holds everywhere. The connection square
+; connmax f(t,s) = rec-or^{t<=s, s<=t}(f(s), f(t)).
+(def connmax
+  (pi (A (U 0)) (pi (x A) (pi (y A) (pi (f (hom A x y)) (ext (t s) (tope-or (tope-le t d0) (tope-or (tope-le s d0) (tope-or (tope-le d1 t) (tope-le d1 s)))) A (wall (tope-le t d0) (ext-app f s) (wall (tope-le s d0) (ext-app f t) (wall (tope-le d1 t) (ext-app f d1) (wall (tope-le d1 s) (ext-app f d1) [])))))))))
+  (lam (A) (lam (x) (lam (y) (lam (f) (ext-lam (t s) (rec-or (tope-le t s) (tope-le s t) (ext-app f s) (ext-app f t))))))))
+
+; The connection square at (t,s) = (1,0) computes through its second branch.
+(def connmax-corner
+  (pi (A (U 0)) (pi (x A) (pi (y A) (pi (f (hom A x y))
+    (path (k) A (ext-app f d1) (ext-app f d1))))))
+  (lam (A) (lam (x) (lam (y) (lam (f)
+    (plam (k) (ext-app (connmax A x y f) d1 d0)))))))

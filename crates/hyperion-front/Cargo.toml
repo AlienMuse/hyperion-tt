@@ -1,0 +1,11 @@
+[package]
+name = "hyperion-front"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "Untrusted surface language and elaborator for Hyperion-TT"
+
+[dependencies]
+hyperion-kernel = { path = "../hyperion-kernel" }

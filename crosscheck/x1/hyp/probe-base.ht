@@ -1,0 +1,3 @@
+; The old test q: hcomp Bool false [i=1 |-> true] : Path Bool false true
+(def p4 (path (i) Bool false true)
+  (plam (i) (comp (k) Bool false (wall (eq i 1) true []))))

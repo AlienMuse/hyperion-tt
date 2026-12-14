@@ -1,0 +1,23 @@
+; D1-1 sample: the skeleton of a topos over the site with two open sets.
+; The fields are structure, the descent obligations are open.
+(axiom cat-type (U 0))
+(axiom site-type (U 0))
+(axiom localization-type (pi (A (U 0)) (U 0)))
+(axiom lex-type (pi (A (U 0)) (U 0)))
+(axiom acc-type (pi (A (U 0)) (U 0)))
+(axiom open (U 0))
+(axiom two-opens open)
+(axiom site site-type)
+(axiom localization (localization-type cat-type))
+(axiom lex (lex-type cat-type))
+(axiom acc (acc-type cat-type))
+
+(topos X
+  (at 1)
+  (field category (U 0) cat-type)
+  (field site (U 0) site-type)
+  (field localization (localization-type category) localization)
+  (field left-exact (lex-type category) lex)
+  (field accessible (acc-type category) acc)
+  (obligation X_descent (pi (o open) (U 0)))
+  (obligation X_lex (pi (o open) (U 0))))

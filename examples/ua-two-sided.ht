@@ -1,0 +1,287 @@
+; Univalence as a theorem: `ua` is an equivalence.
+;
+; `isEquiv ua` follows from a two-sided inverse: `path-to-equiv-ua`
+; (`pathToEquiv (ua e) = e`, as in univalence.ht) and `ua-section`
+; (`ua (pathToEquiv P) = P`) below. The route:
+;
+;   ua2                 `Glue [(i = 0) ↦ (A, e), (i = 1) ↦ (B, id)] B`, the
+;                       two-sided ua, whose walls are a system split (GL.3)
+;   ua-id-equiv         `ua2 (id A) = refl`, a square of Glue types (FC.11, CV.19)
+;   ua-path-to-equiv    `ua2 (pathToEquiv P) = P` by J on the universe
+;   ua-eq-ua2           `ua e = ua2 e`, through `ua2 (pathToEquiv (ua e))`
+;   path-to-equiv-ua2   `pathToEquiv (ua2 e) = e`
+;   ua-section          `ua (pathToEquiv P) = P`
+;   ua-id               `ua (id A) = refl`
+;   iso-fiber-path      Cubical Agda's lemIso: with a two-sided inverse, any two
+;                       points of a fibre are joined (cubes fill0, fill1, fill2,
+;                       sq, sq1 as explicit composites; tools/gen_iso.py)
+;   iso-is-equiv        hence every fibre is contractible
+;   ua-is-equiv         every fibre of `ua` is contractible: isEquiv ua
+;   univalence          `Σ (u : Equiv A B → A = B). isEquiv u`, witnessed by ua
+;
+; The universe has no cumulativity, and `Path U0 A B` lives in U1 while
+; `Equiv A B` lives in U0, so `iso-is-equiv` takes `X : U0`, `Y : U1` and states
+; contractibility with `is-contr1`. No axioms.
+;
+; The proofs of the last steps have normal forms that are small as shared
+; graphs but far beyond any read-back as trees; they are recorded folded (RS.9).
+
+(def is-contr (pi (A (U 0)) (U 0))
+  (lam (A) (sigma (c A) (pi (y A) (path (k) A c y)))))
+(def is-prop (pi (A (U 0)) (U 0))
+  (lam (A) (pi (x A) (pi (y A) (path (k) A x y)))))
+(def fiber (pi (A (U 0)) (pi (B (U 0)) (pi (f (pi (x A) B)) (pi (y B) (U 0)))))
+  (lam (A) (lam (B) (lam (f) (lam (y) (sigma (x A) (path (k) B (app f x) y)))))))
+(def is-equiv (pi (A (U 0)) (pi (B (U 0)) (pi (f (pi (x A) B)) (U 0))))
+  (lam (A) (lam (B) (lam (f) (pi (y B) (is-contr (fiber A B f y)))))))
+(def Equiv (pi (A (U 0)) (pi (B (U 0)) (U 0)))
+  (lam (A) (lam (B) (sigma (f (pi (x A) B)) (is-equiv A B f)))))
+(def is-prop-is-contr (pi (A (U 0)) (is-prop (is-contr A)))
+  (lam (A) (lam (u) (lam (v)
+    (plam (j)
+      (pair (papp (app (snd u) (fst v)) j)
+        (lam (y) (plam (i)
+          (comp (k) A (fst u)
+            (wall (eq i 0) (papp (app (snd u) (papp (app (snd u) (fst v)) j)) k)
+            (wall (eq i 1) (papp (app (snd u) y) k)
+            (wall (eq j 0) (papp (app (snd u) (papp (app (snd u) y) i)) k)
+            (wall (eq j 1) (papp (app (snd u) (papp (app (snd v) y) i)) k)
+            [])))))))))))))
+(def is-prop-pi
+  (pi (A (U 0)) (pi (B (pi (x A) (U 0)))
+    (pi (h (pi (x A) (is-prop (app B x))))
+      (is-prop (pi (x A) (app B x))))))
+  (lam (A) (lam (B) (lam (h) (lam (f) (lam (g) (plam (k) (lam (x)
+    (papp (app (app (app h x) (app f x)) (app g x)) k)))))))))
+(def is-prop-is-equiv
+  (pi (A (U 0)) (pi (B (U 0)) (pi (f (pi (x A) B)) (is-prop (is-equiv A B f)))))
+  (lam (A) (lam (B) (lam (f)
+    (is-prop-pi B (lam (y) (is-contr (fiber A B f y)))
+                  (lam (y) (is-prop-is-contr (fiber A B f y))))))))
+(def transport (pi (A0 (U 0)) (pi (A1 (U 0)) (pi (P (path (i) (U 0) A0 A1)) (pi (x A0) A1))))
+  (lam (A0) (lam (A1) (lam (P) (lam (x) (comp (i) (papp P i) x []))))))
+(def to-path-p
+  (pi (A0 (U 0)) (pi (A1 (U 0)) (pi (P (path (i) (U 0) A0 A1))
+    (pi (x A0) (pi (y A1)
+      (pi (q (path (k) A1 (transport A0 A1 P x) y))
+        (path (i) (papp P i) x y)))))))
+  (lam (A0) (lam (A1) (lam (P) (lam (x) (lam (y) (lam (q)
+    (plam (i)
+      (comp (j) (papp P i) (fill i (papp P i) x [])
+        (wall (eq i 0) x
+        (wall (eq i 1) (papp q j) []))))))))))) 
+(def is-prop-path-p
+  (pi (A0 (U 0)) (pi (A1 (U 0)) (pi (P (path (i) (U 0) A0 A1))
+    (pi (h (is-prop A1)) (pi (x A0) (pi (y A1) (path (i) (papp P i) x y)))))))
+  (lam (A0) (lam (A1) (lam (P) (lam (h) (lam (x) (lam (y)
+    (to-path-p A0 A1 P x y (app (app h (transport A0 A1 P x)) y)))))))))
+(def equiv-eq
+  (pi (A (U 0)) (pi (B (U 0)) (pi (e1 (Equiv A B)) (pi (e2 (Equiv A B))
+    (pi (p (path (k) (pi (x A) B) (fst e1) (fst e2)))
+      (path (k) (Equiv A B) e1 e2))))))
+  (lam (A) (lam (B) (lam (e1) (lam (e2) (lam (p)
+    (plam (k)
+      (pair (papp p k)
+        (papp (is-prop-path-p (is-equiv A B (fst e1)) (is-equiv A B (fst e2))
+                (plam (m) (is-equiv A B (papp p m)))
+                (is-prop-is-equiv A B (fst e2))
+                (snd e1) (snd e2))
+              k)))))))))
+(def id-is-equiv (pi (A (U 0)) (is-equiv A A (lam (x) x)))
+  (lam (A) (lam (y)
+    (pair (pair y (plam (k) y))
+      (lam (z) (plam (i)
+        (pair (papp (snd z) (dnot i))
+              (plam (j) (papp (snd z) (dor (dnot i) j))))))))))
+(def path-to-is-equiv
+  (pi (A (U 0)) (pi (B (U 0)) (pi (P (path (i) (U 0) A B))
+    (is-equiv A B (lam (x) (transport A B P x))))))
+  (lam (A) (lam (B) (lam (P)
+    (comp (i) (is-equiv A (papp P i) (lam (x) (fill i (papp P i) x [])))
+      (id-is-equiv A) [])))))
+(def path-to-equiv
+  (pi (A (U 0)) (pi (B (U 0)) (pi (P (path (i) (U 0) A B)) (Equiv A B))))
+  (lam (A) (lam (B) (lam (P)
+    (pair (lam (x) (transport A B P x)) (path-to-is-equiv A B P))))))
+(def sym (pi (A (U 0)) (pi (x A) (pi (y A) (pi (p (path (k) A x y)) (path (k) A y x)))))
+  (lam (A) (lam (x) (lam (y) (lam (p)
+    (plam (k) (comp (i) A x (wall (eq k 0) (papp p i) (wall (eq k 1) x [])))))))))
+(def fill-to-transport (pi (A (U 0)) (pi (x A) (path (i) A x (transport A A (plam (m) A) x))))
+  (lam (A) (lam (x) (plam (i) (fill i A x [])))))
+(def transport-refl (pi (A (U 0)) (pi (x A) (path (k) A (transport A A (plam (m) A) x) x)))
+  (lam (A) (lam (x) (sym A x (transport A A (plam (m) A) x) (fill-to-transport A x)))))
+(def funext
+  (pi (A (U 0)) (pi (B (U 0)) (pi (f (pi (x A) B)) (pi (g (pi (x A) B))
+    (pi (h (pi (x A) (path (k) B (app f x) (app g x)))) (path (k) (pi (x A) B) f g))))))
+  (lam (A) (lam (B) (lam (f) (lam (g) (lam (h)
+    (plam (k) (lam (x) (papp (app h x) k)))))))))
+(def ua (pi (A (U 0)) (pi (B (U 0)) (pi (e (Equiv A B)) (path (i) (U 0) A B))))
+  (lam (A) (lam (B) (lam (e) (plam (i) (glue-type (eq i 0) A B e))))))
+(def ua-beta
+  (pi (A (U 0)) (pi (B (U 0)) (pi (e (Equiv A B)) (pi (x A)
+    (path (k) B (transport A B (ua A B e) x) (app (fst e) x))))))
+  (lam (A) (lam (B) (lam (e) (lam (x) (plam (k) (app (fst e) x)))))))
+(def path-to-equiv-ua
+  (pi (A (U 0)) (pi (B (U 0)) (pi (e (Equiv A B))
+    (path (k) (Equiv A B) (path-to-equiv A B (ua A B e)) e))))
+  (lam (A) (lam (B) (lam (e)
+    (equiv-eq A B (path-to-equiv A B (ua A B e)) e
+      (funext A B (fst (path-to-equiv A B (ua A B e))) (fst e)
+        (lam (x) (ua-beta A B e x))))))))
+(def refl-U (pi (A (U 0)) (path (i) (U 0) A A))
+  (lam (A) (plam (i) A)))
+(def id-equiv (pi (B (U 0)) (Equiv B B))
+  (lam (B) (pair (lam (x) x) (id-is-equiv B))))
+(def ua2 (pi (A (U 0)) (pi (B (U 0)) (pi (e (Equiv A B)) (path (i) (U 0) A B))))
+  (lam (A) (lam (B) (lam (e)
+    (plam (i)
+      (glue-type (or (eq i 0) (eq i 1))
+                 (system A B (eq i 0))
+                 B
+                 (system e (id-equiv B) (eq i 0))))))))
+(def ua-id-equiv
+  (pi (A (U 0)) (path (k) (path (i) (U 0) A A) (ua2 A A (id-equiv A)) (refl-U A)))
+  (lam (A) (plam (k) (plam (i)
+    (glue-type (or (eq k 1) (or (eq i 0) (eq i 1)))
+               (system A A (eq i 0))
+               A
+               (system (id-equiv A) (id-equiv A) (eq i 0)))))))
+(def ap-ua
+  (pi (A (U 0)) (pi (B (U 0)) (pi (e1 (Equiv A B)) (pi (e2 (Equiv A B))
+    (pi (p (path (k) (Equiv A B) e1 e2))
+      (path (k) (path (i) (U 0) A B) (ua2 A B e1) (ua2 A B e2)))))))
+  (lam (A) (lam (B) (lam (e1) (lam (e2) (lam (p)
+    (plam (k) (ua2 A B (papp p k)))))))))
+(def concat-path
+  (pi (A (U 0)) (pi (B (U 0))
+    (pi (x (path (i) (U 0) A B)) (pi (y (path (i) (U 0) A B)) (pi (z (path (i) (U 0) A B))
+      (pi (p (path (k) (path (i) (U 0) A B) x y)) (pi (q (path (k) (path (i) (U 0) A B) y z))
+        (path (k) (path (i) (U 0) A B) x z))))))))
+  (lam (A) (lam (B) (lam (x) (lam (y) (lam (z) (lam (p) (lam (q)
+    (plam (k) (comp (i) (path (m) (U 0) A B) (papp p k)
+      (wall (eq k 0) x (wall (eq k 1) (papp q i) []))))))))))))
+(def pte-refl
+  (pi (A (U 0)) (path (k) (Equiv A A) (path-to-equiv A A (refl-U A)) (id-equiv A)))
+  (lam (A)
+    (equiv-eq A A (path-to-equiv A A (refl-U A)) (id-equiv A)
+      (funext A A (fst (path-to-equiv A A (refl-U A))) (fst (id-equiv A))
+        (lam (x) (transport-refl A x))))))
+(def ua-pte-refl
+  (pi (A (U 0))
+    (path (k) (path (i) (U 0) A A)
+      (ua2 A A (path-to-equiv A A (refl-U A))) (refl-U A)))
+  (lam (A)
+    (concat-path A A
+      (ua2 A A (path-to-equiv A A (refl-U A)))
+      (ua2 A A (id-equiv A))
+      (refl-U A)
+      (ap-ua A A (path-to-equiv A A (refl-U A)) (id-equiv A) (pte-refl A))
+      (ua-id-equiv A))))
+(def J-U
+  (pi (A (U 0))
+    (pi (C (pi (B (U 0)) (pi (Q (path (i) (U 0) A B)) (U 1))))
+      (pi (c (app (app C A) (refl-U A)))
+        (pi (B (U 0))
+          (pi (P (path (i) (U 0) A B))
+            (app (app C B) (plam (j) (papp P j))))))))
+  (lam (A) (lam (C) (lam (c) (lam (B) (lam (P)
+    (comp (i) (app (app C (papp P i)) (plam (j) (papp P (dand i j)))) c [])))))))
+(def ua-path-to-equiv
+  (pi (A (U 0)) (pi (B (U 0)) (pi (P (path (i) (U 0) A B))
+    (path (k) (path (i) (U 0) A B) (ua2 A B (path-to-equiv A B P)) P))))
+  (lam (A) (lam (B) (lam (P)
+    (J-U A
+      (lam (B) (lam (Q)
+        (path (k) (path (i) (U 0) A B) (ua2 A B (path-to-equiv A B Q)) Q)))
+      (ua-pte-refl A)
+      B P)))))
+(def concat (pi (T (U 0)) (pi (x T) (pi (y T) (pi (z T) (pi (p (path (k) T x y)) (pi (q (path (k) T y z)) (path (k) T x z)))))))
+  (lam (T) (lam (x) (lam (y) (lam (z) (lam (p) (lam (q)
+    (plam (k) (comp (i) T (papp p k)
+      (wall (eq k 0) x (wall (eq k 1) (papp q i) [])))))))))))
+(def sym-path
+  (pi (A (U 0)) (pi (B (U 0))
+    (pi (x (path (i) (U 0) A B)) (pi (y (path (i) (U 0) A B))
+      (pi (p (path (k) (path (i) (U 0) A B) x y))
+        (path (k) (path (i) (U 0) A B) y x))))))
+  (lam (A) (lam (B) (lam (x) (lam (y) (lam (p)
+    (plam (k) (comp (i) (path (m) (U 0) A B) x
+      (wall (eq k 0) (papp p i) (wall (eq k 1) x []))))))))))
+(def ap-pte
+  (pi (A (U 0)) (pi (B (U 0))
+    (pi (P (path (i) (U 0) A B)) (pi (Q (path (i) (U 0) A B))
+      (pi (p (path (k) (path (i) (U 0) A B) P Q))
+        (path (k) (Equiv A B) (path-to-equiv A B P) (path-to-equiv A B Q)))))))
+  (lam (A) (lam (B) (lam (P) (lam (Q) (lam (p)
+    (plam (k) (path-to-equiv A B (papp p k)))))))))
+(def ua-eq-ua2
+  (pi (A (U 0)) (pi (B (U 0)) (pi (e (Equiv A B))
+    (path (k) (path (i) (U 0) A B) (ua A B e) (ua2 A B e)))))
+  (lam (A) (lam (B) (lam (e)
+    (concat-path A B
+      (ua A B e)
+      (ua2 A B (path-to-equiv A B (ua A B e)))
+      (ua2 A B e)
+      (sym-path A B (ua2 A B (path-to-equiv A B (ua A B e))) (ua A B e)
+        (ua-path-to-equiv A B (ua A B e)))
+      (ap-ua A B (path-to-equiv A B (ua A B e)) e (path-to-equiv-ua A B e)))))))
+(def path-to-equiv-ua2
+  (pi (A (U 0)) (pi (B (U 0)) (pi (e (Equiv A B))
+    (path (k) (Equiv A B) (path-to-equiv A B (ua2 A B e)) e))))
+  (lam (A) (lam (B) (lam (e)
+    (concat (Equiv A B)
+      (path-to-equiv A B (ua2 A B e))
+      (path-to-equiv A B (ua A B e))
+      e
+      (ap-pte A B (ua2 A B e) (ua A B e)
+        (sym-path A B (ua A B e) (ua2 A B e) (ua-eq-ua2 A B e)))
+      (path-to-equiv-ua A B e))))))
+(def ua-section
+  (pi (A (U 0)) (pi (B (U 0)) (pi (P (path (i) (U 0) A B))
+    (path (k) (path (i) (U 0) A B) (ua A B (path-to-equiv A B P)) P))))
+  (lam (A) (lam (B) (lam (P)
+    (concat-path A B
+      (ua A B (path-to-equiv A B P))
+      (ua2 A B (path-to-equiv A B P))
+      P
+      (ua-eq-ua2 A B (path-to-equiv A B P))
+      (ua-path-to-equiv A B P))))))
+(def ua-id
+  (pi (A (U 0)) (path (k) (path (i) (U 0) A A) (ua A A (id-equiv A)) (refl-U A)))
+  (lam (A)
+    (concat-path A A (ua A A (id-equiv A)) (ua2 A A (id-equiv A)) (refl-U A)
+      (ua-eq-ua2 A A (id-equiv A)) (ua-id-equiv A))))
+(def is-contr1 (pi (A (U 1)) (U 1))
+  (lam (A) (sigma (c A) (pi (z A) (path (k) A c z)))))
+(def iso-fiber-path
+    (pi (X (U 0)) (pi (Y (U 1)) (pi (f (pi (x X) Y)) (pi (g (pi (y Y) X))
+      (pi (s (pi (y Y) (path (k) Y (app f (app g y)) y)))
+        (pi (t (pi (x X) (path (k) X (app g (app f x)) x)))
+          (pi (y Y) (pi (x0 X) (pi (p0 (path (k) Y (app f x0) y))
+            (pi (x1 X) (pi (p1 (path (k) Y (app f x1) y))
+              (path (i) (sigma (x X) (path (k) Y (app f x) y)) (pair x0 p0) (pair x1 p1)))))))))))))
+  (lam (X) (lam (Y) (lam (f) (lam (g) (lam (s) (lam (t)
+    (lam (y) (lam (x0) (lam (p0) (lam (x1) (lam (p1)
+      (plam (i) (pair (comp (m0) X (app g y) (wall (eq i 1) (comp (m1) X (app g (papp p1 (dnot m0))) (wall (eq m0 1) (papp (app t x1) m1) (wall (eq m0 0) (app g y) []))) (wall (eq i 0) (comp (m2) X (app g (papp p0 (dnot m0))) (wall (eq m0 1) (papp (app t x0) m2) (wall (eq m0 0) (app g y) []))) []))) (plam (j) (comp (m12) Y (app f (comp (m6) X (comp (m3) X (app g y) (wall (eq i 1) (comp (m4) X (app g (papp p1 (dnot (dand (dnot j) m3)))) (wall (and (eq j 0) (eq m3 1)) (papp (app t x1) m4) (wall (or (eq j 1) (eq m3 0)) (app g y) []))) (wall (eq i 0) (comp (m5) X (app g (papp p0 (dnot (dand (dnot j) m3)))) (wall (and (eq j 0) (eq m3 1)) (papp (app t x0) m5) (wall (or (eq j 1) (eq m3 0)) (app g y) []))) (wall (eq j 1) (app g y) [])))) (wall (eq i 1) (comp (m7) X (app g (papp p1 j)) (wall (eq j 0) (papp (app t x1) (dand (dnot m6) m7)) (wall (eq j 1) (app g y) (wall (eq m6 1) (app g (papp p1 j)) [])))) (wall (eq i 0) (comp (m8) X (app g (papp p0 j)) (wall (eq j 0) (papp (app t x0) (dand (dnot m6) m8)) (wall (eq j 1) (app g y) (wall (eq m6 1) (app g (papp p0 j)) [])))) (wall (eq j 0) (papp (app t (comp (m9) X (app g y) (wall (eq i 1) (comp (m10) X (app g (papp p1 (dnot m9))) (wall (eq m9 1) (papp (app t x1) m10) (wall (eq m9 0) (app g y) []))) (wall (eq i 0) (comp (m11) X (app g (papp p0 (dnot m9))) (wall (eq m9 1) (papp (app t x0) m11) (wall (eq m9 0) (app g y) []))) [])))) (dnot m6)) (wall (eq j 1) (app g y) [])))))) (wall (eq i 1) (papp (app s (papp p1 j)) m12) (wall (eq i 0) (papp (app s (papp p0 j)) m12) (wall (eq j 0) (papp (app s (app f (comp (m13) X (app g y) (wall (eq i 1) (comp (m14) X (app g (papp p1 (dnot m13))) (wall (eq m13 1) (papp (app t x1) m14) (wall (eq m13 0) (app g y) []))) (wall (eq i 0) (comp (m15) X (app g (papp p0 (dnot m13))) (wall (eq m13 1) (papp (app t x0) m15) (wall (eq m13 0) (app g y) []))) []))))) m12) (wall (eq j 1) (papp (app s y) m12) []))))))))))))))))))))
+(def iso-is-equiv
+    (pi (X (U 0)) (pi (Y (U 1)) (pi (f (pi (x X) Y)) (pi (g (pi (y Y) X))
+      (pi (s (pi (y Y) (path (k) Y (app f (app g y)) y)))
+        (pi (t (pi (x X) (path (k) X (app g (app f x)) x)))
+          (pi (y Y) (is-contr1 (sigma (x X) (path (k) Y (app f x) y))))))))))
+  (lam (X) (lam (Y) (lam (f) (lam (g) (lam (s) (lam (t) (lam (y)
+    (pair (pair (app g y) (app s y))
+      (lam (z)
+        (iso-fiber-path X Y f g s t y (app g y) (app s y) (fst z) (snd z))))))))))))
+(def ua-is-equiv
+  (pi (A (U 0)) (pi (B (U 0)) (pi (P (path (i) (U 0) A B))
+    (is-contr1 (sigma (e (Equiv A B)) (path (k) (path (i) (U 0) A B) (ua A B e) P))))))
+  (lam (A) (lam (B)
+    (iso-is-equiv (Equiv A B) (path (i) (U 0) A B)
+      (lam (e) (ua A B e)) (lam (P) (path-to-equiv A B P))
+      (lam (P) (ua-section A B P)) (lam (e) (path-to-equiv-ua A B e))))))
+(def univalence
+  (pi (A (U 0)) (pi (B (U 0))
+    (sigma (u (pi (e (Equiv A B)) (path (i) (U 0) A B)))
+      (pi (P (path (i) (U 0) A B))
+        (is-contr1 (sigma (e (Equiv A B)) (path (k) (path (i) (U 0) A B) (app u e) P)))))))
+  (lam (A) (lam (B) (pair (lam (e) (ua A B e)) (ua-is-equiv A B)))))

@@ -1,0 +1,2 @@
+; A closed boolean.
+(def answer Bool true)

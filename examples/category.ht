@@ -1,0 +1,28 @@
+; D1-1 sample: a category declaration over an opaque Segal interface.
+(axiom is-segal (pi (A (U 0)) (U 0)))
+(axiom is-rezk (pi (A (U 0)) (U 0)))
+(axiom compose
+  (pi (A (U 0)) (pi (s (is-segal A))
+    (pi (x A) (pi (y A) (pi (z A)
+      (pi (f (hom A x y)) (pi (g (hom A y z)) (hom A x z)))))))))
+(axiom carrier (U 0))
+(axiom segal-proof (is-segal carrier))
+(axiom complete-proof (is-rezk carrier))
+
+(category C
+  (at 1)
+  (field carrier (U 0) carrier)
+  (field segal (is-segal carrier) segal-proof)
+  (field complete (is-rezk carrier) complete-proof)
+  (obligation C_unit
+    (pi (x carrier) (pi (y carrier) (pi (f (hom carrier x y))
+      (path (k) (hom carrier x y)
+        (compose carrier segal-proof x x y (hom-lam (i) x) f) f)))))
+  (obligation C_assoc
+    (pi (x carrier) (pi (y carrier) (pi (z carrier) (pi (w carrier)
+      (pi (f (hom carrier x y)) (pi (g (hom carrier y z)) (pi (h (hom carrier z w))
+        (path (k) (hom carrier x w)
+          (compose carrier segal-proof x z w
+            (compose carrier segal-proof x y z f g) h)
+          (compose carrier segal-proof x y w f
+            (compose carrier segal-proof y z w g h))))))))))))

@@ -1,0 +1,6 @@
+Checking NegWall (crosscheck/x1/neg/NegWall.agda).
+crosscheck/x1/neg/NegWall.agda:9.64-68: error: [UnequalTerms]
+true != false of type Bool
+when checking that the expression
+hcomp (¦Ë i ¡ú ¦Ë { (j = i0) ¡ú true ; (j = i1) ¡ú false }) true has
+type Bool

@@ -1,0 +1,6 @@
+Checking OpenUaBeta (crosscheck/x1/neg/OpenUaBeta.agda).
+crosscheck/x1/neg/OpenUaBeta.agda:10.11-15: error: [UnequalTerms]
+transp (¦Ë i ¡ú B) i0 (Agda.Builtin.Cubical.Glue.prim^unglue x) !=
+fst e x of type B
+when checking that the expression refl has type
+transport (ua e) x ¡Ô equivFun e x

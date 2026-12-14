@@ -1,0 +1,3 @@
+; Probe 3 (GL.4 gap): two walls on the same face with different values
+(def p3 (path (j) Bool true false)
+  (plam (j) (comp (i) Bool true (wall (eq j 0) true (wall (eq j 0) false [])))))

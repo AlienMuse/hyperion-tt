@@ -1,0 +1,5 @@
+; Identity, reflexivity paths and a top-walled composition.
+(def id (pi (A (U 0)) (pi (x A) A)) (lam (A) (lam (x) x)))
+(def refl (path (i) Bool true true) (plam (i) true))
+(def hcomp Bool (comp (i) Bool false (wall (top) false [])))
+(def transported Bool (comp (i) Bool true []))

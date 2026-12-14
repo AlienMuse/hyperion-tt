@@ -1,0 +1,119 @@
+; Higher inductive types (CHM 2018: Coquand, Huber, Mortberg, LICS 2018).
+;
+; Each `data` declares a HIT; `con` builds constructors, `hit-elim` eliminates,
+; `htrans` is transport with a face. Composition in a HIT family is transport
+; followed by the formal hcomp constructor. Every judgemental equation below is
+; checked by `refl` (`plam (k) ...`): it holds by computation, not by proof.
+
+; The circle and the universal cover: transport along loop is `not`.
+(data S1 () 0
+  (base () () [])
+  (loop () (i) (wall (eq i 0) (con S1 base () () ()) (wall (eq i 1) (con S1 base () () ()) []))))
+(def base S1 (con S1 base () () ()))
+(def loop (path (i) S1 base base) (plam (i) (con S1 loop () () (i))))
+
+(def not (pi (b Bool) Bool) (lam (b) (bool-elim (x) Bool false true b)))
+(def twice (pi (b Bool) (path (i) Bool (app not (app not b)) b))
+  (lam (b) (bool-elim (x) (path (i) Bool (app not (app not x)) x)
+     (plam (i) true) (plam (i) false) b)))
+(def not4 (sigma (f (pi (b Bool) Bool))
+           (sigma (g (pi (b Bool) Bool))
+             (sigma (eta (pi (b Bool) (path (i) Bool (app g (app f b)) b)))
+               (pi (a Bool) (path (i) Bool (app f (app g a)) a)))))
+  (pair not (pair not (pair twice twice))))
+(def uan (path (i) (U 0) Bool Bool)
+  (plam (i) (glue-type (eq i 0) Bool Bool not4)))
+
+(def code (pi (x S1) (U 0)) (lam (x) (hit-elim (y) (U 0) x Bool uan)))
+(def code-loop (path (i) (U 0) Bool Bool) (plam (i) (app code (papp loop i))))
+(def winding Bool (comp (i) (papp code-loop i) true []))
+(def winding-is-false (path (k) Bool winding false) (plam (k) false))
+
+; Elimination through a formal hcomp: loop · loop, then the cover.
+(def loop2 (path (i) S1 base base)
+  (plam (i) (comp (j) S1 (papp loop i) (wall (eq i 0) base (wall (eq i 1) (papp loop j) [])))))
+(def id-s1 (pi (x S1) S1) (lam (x) (hit-elim (y) S1 x base loop)))
+(def id-loop2 (path (k) (path (i) S1 base base) (plam (i) (app id-s1 (papp loop2 i))) loop2)
+  (plam (k) loop2))
+(def to-bool-loop2 (path (k) (path (i) Bool true true)
+    (plam (i) (hit-elim (y) Bool (papp loop2 i) true (plam (j) true))) (plam (i) true))
+  (plam (k) (plam (i) true)))
+
+; Propositional truncation, transported along `ua not`.
+(data Trunc ((A (U 0))) 0
+  (inc ((a A)) () [])
+  (squash ((x (Trunc A)) (y (Trunc A))) (i) (wall (eq i 0) x (wall (eq i 1) y []))))
+(def is-prop (pi (A (U 0)) (U 0)) (lam (A) (pi (x A) (pi (y A) (path (k) A x y)))))
+(def trunc-is-prop (pi (A (U 0)) (is-prop (Trunc A)))
+  (lam (A) (lam (x) (lam (y) (plam (i) (con Trunc squash (A) (x y) (i)))))))
+(def trunc-rec
+  (pi (A (U 0)) (pi (B (U 0)) (pi (h (is-prop B)) (pi (f (pi (a A) B)) (pi (t (Trunc A)) B)))))
+  (lam (A) (lam (B) (lam (h) (lam (f) (lam (t)
+    (hit-elim (z) B t
+      (lam (a) (app f a))
+      (lam (x) (lam (y) (lam (hx) (lam (hy) (plam (i) (papp (app (app h hx) hy) i)))))))))))))
+(def trunc-rec-beta
+  (pi (A (U 0)) (pi (B (U 0)) (pi (h (is-prop B)) (pi (f (pi (a A) B)) (pi (a A)
+    (path (k) B (trunc-rec A B h f (con Trunc inc (A) (a) ())) (app f a)))))))
+  (lam (A) (lam (B) (lam (h) (lam (f) (lam (a) (plam (k) (app f a))))))))
+
+(def moved-inc (path (k) (Trunc Bool)
+    (htrans (i) (Trunc (papp uan i)) (bot) (con Trunc inc (Bool) (true) ()))
+    (con Trunc inc (Bool) (false) ()))
+  (plam (k) (con Trunc inc (Bool) (false) ())))
+(def moved-squash
+  (path (j) (Trunc Bool) (con Trunc inc (Bool) (false) ()) (con Trunc inc (Bool) (true) ()))
+  (plam (j) (htrans (i) (Trunc (papp uan i)) (bot)
+    (con Trunc squash (Bool) ((con Trunc inc (Bool) (true) ()) (con Trunc inc (Bool) (false) ())) (j)))))
+(def comp-in-family (Trunc Bool)
+  (comp (i) (Trunc (papp uan i)) (con Trunc inc (Bool) (true) ()) []))
+
+; Suspension and its transport (meridians are moved by ctrans).
+(data Susp ((A (U 0))) 0
+  (north () () [])
+  (south () () [])
+  (merid ((a A)) (i)
+    (wall (eq i 0) (con Susp north (A) () ()) (wall (eq i 1) (con Susp south (A) () ()) []))))
+(def moved-merid
+  (path (j) (Susp Bool) (con Susp north (Bool) () ()) (con Susp south (Bool) () ()))
+  (plam (j) (htrans (i) (Susp (papp uan i)) (bot) (con Susp merid (Bool) (true) (j)))))
+
+; Pushouts: endpoints apply the span's maps.
+(data PO ((A (U 0)) (B (U 0)) (C (U 0)) (f (pi (c C) A)) (g (pi (c C) B))) 0
+  (inl ((a A)) () [])
+  (inr ((b B)) () [])
+  (push ((c C)) (i)
+    (wall (eq i 0) (con PO inl (A B C f g) ((app f c)) ())
+    (wall (eq i 1) (con PO inr (A B C f g) ((app g c)) ()) []))))
+(def glue-po
+  (pi (c Bool) (path (i) (PO Bool Bool Bool not not)
+    (con PO inl (Bool Bool Bool not not) ((app not c)) ())
+    (con PO inr (Bool Bool Bool not not) ((app not c)) ())))
+  (lam (c) (plam (i) (con PO push (Bool Bool Bool not not) (c) (i)))))
+
+; The torus, with a square constructor whose sides are earlier constructors.
+(data Torus () 0
+  (pt () () [])
+  (tp () (i) (wall (eq i 0) (con Torus pt () () ()) (wall (eq i 1) (con Torus pt () () ()) [])))
+  (tq () (i) (wall (eq i 0) (con Torus pt () () ()) (wall (eq i 1) (con Torus pt () () ()) [])))
+  (surf () (i j)
+    (wall (eq i 0) (con Torus tp () () (j)) (wall (eq i 1) (con Torus tp () () (j))
+    (wall (eq j 0) (con Torus tq () () (i)) (wall (eq j 1) (con Torus tq () () (i)) []))))))
+(def torus-to-circles (pi (t Torus) (sigma (a S1) S1))
+  (lam (t) (hit-elim (x) (sigma (a S1) S1) t
+    (pair base base)
+    (plam (i) (pair base (papp loop i)))
+    (plam (i) (pair (papp loop i) base))
+    (plam (i) (plam (j) (pair (papp loop i) (papp loop j)))))))
+
+; Set quotients: Quot.sound is a path constructor.
+(data Quot ((A (U 0)) (R (pi (a A) (pi (b A) (U 0))))) 0
+  (cls ((a A)) () [])
+  (eq ((a A) (b A) (r (app (app R a) b))) (i)
+    (wall (eq i 0) (con Quot cls (A R) (a) ()) (wall (eq i 1) (con Quot cls (A R) (b) ()) [])))
+  (trunc ((x (Quot A R)) (y (Quot A R)) (p (path (k) (Quot A R) x y)) (q (path (k) (Quot A R) x y))) (i j)
+    (wall (eq j 0) (papp p i) (wall (eq j 1) (papp q i) (wall (eq i 0) x (wall (eq i 1) y []))))))
+(def quot-sound
+  (pi (A (U 0)) (pi (R (pi (a A) (pi (b A) (U 0)))) (pi (a A) (pi (b A) (pi (r (app (app R a) b))
+    (path (i) (Quot A R) (con Quot cls (A R) (a) ()) (con Quot cls (A R) (b) ())))))))
+  (lam (A) (lam (R) (lam (a) (lam (b) (lam (r) (plam (i) (con Quot eq (A R) (a b r) (i)))))))))

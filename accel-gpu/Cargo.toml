@@ -1,0 +1,23 @@
+# A workspace of its own, so that the main workspace keeps no third-party crate.
+# Untrusted: the GPU only discards candidates; the kernel decides every survivor.
+[workspace]
+
+[package]
+name = "hyperion-accel-gpu"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.100.1"
+license = "Apache-2.0"
+publish = false
+description = "Hyperion-TT untrusted GPU backend (wgpu compute) for the bit-parallel boundary filter"
+
+[dependencies]
+hyperion-accel = { path = "../crates/hyperion-accel" }
+wgpu = "31"
+pollster = "1"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+debug = false

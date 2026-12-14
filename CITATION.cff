@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use Hyperion-TT, please cite it as below."
+title: "Hyperion-TT: A Verification-First Operating System Kernel for Native Higher Geometry and Machine-Assisted Mathematical Discovery"
+version: "1.0.0"
+date-released: "2026-12-14"
+doi: "10.5281/zenodo.25180783"
+license: [Apache-2.0]
+repository-code: "https://github.com/AlienMuse/hyperion-tt"
+authors:
+  - family-names: Liu
+    given-names: Vincent
+    orcid: "https://orcid.org/0009-0000-8718-222X"
+    affiliation: WiseMotif.ai
+keywords: [homotopy type theory, cubical type theory, univalence, simplicial type theory, trusted kernel, proof checking, normalization by evaluation]
+preferred-citation:
+  type: software
+  title: "Hyperion-TT: A Verification-First Operating System Kernel for Native Higher Geometry and Machine-Assisted Mathematical Discovery"
+  authors:
+  - family-names: Liu
+    given-names: Vincent
+    orcid: "https://orcid.org/0009-0000-8718-222X"
+    affiliation: WiseMotif.ai
+  year: 2026
+  doi: "10.5281/zenodo.25180783"
+  publisher:
+    name: Zenodo

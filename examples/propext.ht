@@ -1,0 +1,185 @@
+; Univalence library: `pathToEquiv (ua e) = e` for the whole path.
+;
+; The paper equivalence `Equiv A B = Σ(f : A → B). isEquiv f` is the preferred
+; shape; `isEquiv f` is the contractibility of every fibre. The proof follows
+; Cubical Agda:
+;
+;   is-prop-is-contr   four-sided hcomp in a neutral type
+;   is-prop-is-equiv   pointwise, since is-contr is a proposition
+;   to-path-p          transport followed by a square
+;   equiv-eq           two equivalences agree when their maps agree
+;   path-to-equiv      transport along a path, with its equivalence by J
+;   ua                 `Glue [(i = 0) ↦ (A, e)] B`
+;   ua-beta            transport along ua reduces *definitionally* to e.fwd
+;
+; No axiom is used. The composition rule for neutral types that the hcomp
+; needs is the kernel's ordinary `comp`; the four walls only have to agree on
+; their faces, which the kernel checks.
+(def is-contr (pi (A (U 0)) (U 0))
+  (lam (A) (sigma (c A) (pi (y A) (path (k) A c y)))))
+(def is-prop (pi (A (U 0)) (U 0))
+  (lam (A) (pi (x A) (pi (y A) (path (k) A x y)))))
+(def fiber (pi (A (U 0)) (pi (B (U 0)) (pi (f (pi (x A) B)) (pi (y B) (U 0)))))
+  (lam (A) (lam (B) (lam (f) (lam (y) (sigma (x A) (path (k) B (app f x) y)))))))
+(def is-equiv (pi (A (U 0)) (pi (B (U 0)) (pi (f (pi (x A) B)) (U 0))))
+  (lam (A) (lam (B) (lam (f) (pi (y B) (is-contr (fiber A B f y)))))))
+(def Equiv (pi (A (U 0)) (pi (B (U 0)) (U 0)))
+  (lam (A) (lam (B) (sigma (f (pi (x A) B)) (is-equiv A B f)))))
+(def is-prop-is-contr (pi (A (U 0)) (is-prop (is-contr A)))
+  (lam (A) (lam (u) (lam (v)
+    (plam (j)
+      (pair (papp (app (snd u) (fst v)) j)
+        (lam (y) (plam (i)
+          (comp (k) A (fst u)
+            (wall (eq i 0) (papp (app (snd u) (papp (app (snd u) (fst v)) j)) k)
+            (wall (eq i 1) (papp (app (snd u) y) k)
+            (wall (eq j 0) (papp (app (snd u) (papp (app (snd u) y) i)) k)
+            (wall (eq j 1) (papp (app (snd u) (papp (app (snd v) y) i)) k)
+            [])))))))))))))
+(def is-prop-pi
+  (pi (A (U 0)) (pi (B (pi (x A) (U 0)))
+    (pi (h (pi (x A) (is-prop (app B x))))
+      (is-prop (pi (x A) (app B x))))))
+  (lam (A) (lam (B) (lam (h) (lam (f) (lam (g) (plam (k) (lam (x)
+    (papp (app (app (app h x) (app f x)) (app g x)) k)))))))))
+(def is-prop-is-equiv
+  (pi (A (U 0)) (pi (B (U 0)) (pi (f (pi (x A) B)) (is-prop (is-equiv A B f)))))
+  (lam (A) (lam (B) (lam (f)
+    (is-prop-pi B (lam (y) (is-contr (fiber A B f y)))
+                  (lam (y) (is-prop-is-contr (fiber A B f y))))))))
+(def transport (pi (A0 (U 0)) (pi (A1 (U 0)) (pi (P (path (i) (U 0) A0 A1)) (pi (x A0) A1))))
+  (lam (A0) (lam (A1) (lam (P) (lam (x) (comp (i) (papp P i) x []))))))
+(def to-path-p
+  (pi (A0 (U 0)) (pi (A1 (U 0)) (pi (P (path (i) (U 0) A0 A1))
+    (pi (x A0) (pi (y A1)
+      (pi (q (path (k) A1 (transport A0 A1 P x) y))
+        (path (i) (papp P i) x y)))))))
+  (lam (A0) (lam (A1) (lam (P) (lam (x) (lam (y) (lam (q)
+    (plam (i)
+      (comp (j) (papp P i) (fill i (papp P i) x [])
+        (wall (eq i 0) x
+        (wall (eq i 1) (papp q j) []))))))))))) 
+(def is-prop-path-p
+  (pi (A0 (U 0)) (pi (A1 (U 0)) (pi (P (path (i) (U 0) A0 A1))
+    (pi (h (is-prop A1)) (pi (x A0) (pi (y A1) (path (i) (papp P i) x y)))))))
+  (lam (A0) (lam (A1) (lam (P) (lam (h) (lam (x) (lam (y)
+    (to-path-p A0 A1 P x y (app (app h (transport A0 A1 P x)) y)))))))))
+(def equiv-eq
+  (pi (A (U 0)) (pi (B (U 0)) (pi (e1 (Equiv A B)) (pi (e2 (Equiv A B))
+    (pi (p (path (k) (pi (x A) B) (fst e1) (fst e2)))
+      (path (k) (Equiv A B) e1 e2))))))
+  (lam (A) (lam (B) (lam (e1) (lam (e2) (lam (p)
+    (plam (k)
+      (pair (papp p k)
+        (papp (is-prop-path-p (is-equiv A B (fst e1)) (is-equiv A B (fst e2))
+                (plam (m) (is-equiv A B (papp p m)))
+                (is-prop-is-equiv A B (fst e2))
+                (snd e1) (snd e2))
+              k)))))))))
+(def id-is-equiv (pi (A (U 0)) (is-equiv A A (lam (x) x)))
+  (lam (A) (lam (y)
+    (pair (pair y (plam (k) y))
+      (lam (z) (plam (i)
+        (pair (papp (snd z) (dnot i))
+              (plam (j) (papp (snd z) (dor (dnot i) j))))))))))
+(def path-to-is-equiv
+  (pi (A (U 0)) (pi (B (U 0)) (pi (P (path (i) (U 0) A B))
+    (is-equiv A B (lam (x) (transport A B P x))))))
+  (lam (A) (lam (B) (lam (P)
+    (comp (i) (is-equiv A (papp P i) (lam (x) (fill i (papp P i) x [])))
+      (id-is-equiv A) [])))))
+(def path-to-equiv
+  (pi (A (U 0)) (pi (B (U 0)) (pi (P (path (i) (U 0) A B)) (Equiv A B))))
+  (lam (A) (lam (B) (lam (P)
+    (pair (lam (x) (transport A B P x)) (path-to-is-equiv A B P))))))
+(def sym (pi (A (U 0)) (pi (x A) (pi (y A) (pi (p (path (k) A x y)) (path (k) A y x)))))
+  (lam (A) (lam (x) (lam (y) (lam (p)
+    (plam (k) (comp (i) A x (wall (eq k 0) (papp p i) (wall (eq k 1) x [])))))))))
+(def fill-to-transport (pi (A (U 0)) (pi (x A) (path (i) A x (transport A A (plam (m) A) x))))
+  (lam (A) (lam (x) (plam (i) (fill i A x [])))))
+(def transport-refl (pi (A (U 0)) (pi (x A) (path (k) A (transport A A (plam (m) A) x) x)))
+  (lam (A) (lam (x) (sym A x (transport A A (plam (m) A) x) (fill-to-transport A x)))))
+(def funext
+  (pi (A (U 0)) (pi (B (U 0)) (pi (f (pi (x A) B)) (pi (g (pi (x A) B))
+    (pi (h (pi (x A) (path (k) B (app f x) (app g x)))) (path (k) (pi (x A) B) f g))))))
+  (lam (A) (lam (B) (lam (f) (lam (g) (lam (h)
+    (plam (k) (lam (x) (papp (app h x) k)))))))))
+(def ua (pi (A (U 0)) (pi (B (U 0)) (pi (e (Equiv A B)) (path (i) (U 0) A B))))
+  (lam (A) (lam (B) (lam (e) (plam (i) (glue-type (eq i 0) A B e))))))
+(def ua-beta
+  (pi (A (U 0)) (pi (B (U 0)) (pi (e (Equiv A B)) (pi (x A)
+    (path (k) B (transport A B (ua A B e) x) (app (fst e) x))))))
+  (lam (A) (lam (B) (lam (e) (lam (x) (plam (k) (app (fst e) x)))))))
+(def path-to-equiv-ua
+  (pi (A (U 0)) (pi (B (U 0)) (pi (e (Equiv A B))
+    (path (k) (Equiv A B) (path-to-equiv A B (ua A B e)) e))))
+  (lam (A) (lam (B) (lam (e)
+    (equiv-eq A B (path-to-equiv A B (ua A B e)) e
+      (funext A B (fst (path-to-equiv A B (ua A B e))) (fst e)
+        (lam (x) (ua-beta A B e x))))))))
+
+; ---------------------------------------------------------------------------
+; propext. Everything above is the univalence library; below, propositional
+; extensionality is a theorem: two propositions that imply each other are
+; equivalent, and `ua` turns the equivalence into a path. No axiom.
+
+; A proposition is a set: the four-sided hcomp of Cubical Agda's isProp→isSet.
+(def prop-is-set
+  (pi (A (U 0)) (pi (h (is-prop A)) (pi (a A) (pi (b A) (is-prop (path (k) A a b))))))
+  (lam (A) (lam (h) (lam (a) (lam (b) (lam (p) (lam (q)
+    (plam (j) (plam (i)
+      (comp (k) A a
+        (wall (eq i 0) (papp (app (app h a) a) k)
+        (wall (eq i 1) (papp (app (app h a) b) k)
+        (wall (eq j 0) (papp (app (app h a) (papp p i)) k)
+        (wall (eq j 1) (papp (app (app h a) (papp q i)) k) []))))))))))))))
+
+; Logically equivalent propositions are equivalent: every fibre of `f` is
+; contractible, with centre `(g y, _)`, because `A` is a proposition and the
+; paths in `B` form a proposition.
+(def prop-equiv
+  (pi (A (U 0)) (pi (B (U 0)) (pi (hA (is-prop A)) (pi (hB (is-prop B))
+    (pi (f (pi (x A) B)) (pi (g (pi (y B) A)) (Equiv A B)))))))
+  (lam (A) (lam (B) (lam (hA) (lam (hB) (lam (f) (lam (g)
+    (pair f
+      (lam (y)
+        (pair (pair (app g y) (app (app hB (app f (app g y))) y))
+          (lam (z) (plam (k)
+            (pair (papp (app (app hA (app g y)) (fst z)) k)
+              (papp
+                (is-prop-path-p
+                  (path (m) B (app f (app g y)) y)
+                  (path (m) B (app f (fst z)) y)
+                  (plam (n) (path (m) B (app f (papp (app (app hA (app g y)) (fst z)) n)) y))
+                  (prop-is-set B hB (app f (fst z)) y)
+                  (app (app hB (app f (app g y))) y)
+                  (snd z))
+                k))))))))))))))
+
+; propext for propositions given with their proofs of being propositions.
+(def propext
+  (pi (A (U 0)) (pi (B (U 0)) (pi (hA (is-prop A)) (pi (hB (is-prop B))
+    (pi (f (pi (x A) B)) (pi (g (pi (y B) A)) (path (i) (U 0) A B)))))))
+  (lam (A) (lam (B) (lam (hA) (lam (hB) (lam (f) (lam (g)
+    (ua A B (prop-equiv A B hA hB f g)))))))))
+
+; The universe of propositions, and Lean's `propext : (a ↔ b) → a = b` in it.
+(def hProp (U 1) (sigma (A (U 0)) (is-prop A)))
+
+(def is-prop-is-prop (pi (A (U 0)) (is-prop (is-prop A)))
+  (lam (A) (lam (h1) (lam (h2) (plam (k) (lam (x) (lam (y)
+    (papp (app (app (prop-is-set A h1 x y) (app (app h1 x) y)) (app (app h2 x) y)) k))))))))
+
+(def hprop-ext
+  (pi (P hProp) (pi (Q hProp)
+    (pi (f (pi (x (fst P)) (fst Q))) (pi (g (pi (y (fst Q)) (fst P)))
+      (path (i) hProp P Q)))))
+  (lam (P) (lam (Q) (lam (f) (lam (g)
+    (plam (i)
+      (pair (papp (propext (fst P) (fst Q) (snd P) (snd Q) f g) i)
+        (papp
+          (is-prop-path-p (is-prop (fst P)) (is-prop (fst Q))
+            (plam (n) (is-prop (papp (propext (fst P) (fst Q) (snd P) (snd Q) f g) n)))
+            (is-prop-is-prop (fst Q))
+            (snd P) (snd Q))
+          i))))))))

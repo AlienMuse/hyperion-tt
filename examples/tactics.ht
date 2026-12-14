@@ -1,0 +1,32 @@
+; Tactic sample. `hyperion prove examples/tactics.ht out.ht` replaces every
+; theorem by an ordinary definition; the kernel replays the result from an
+; empty snapshot, so nothing here is trusted beyond the terms it produces.
+
+(def endo (pi (A (U 0)) (U 0)) (lam (A) (pi (x A) A)))
+
+; intro through a definition, then a hypothesis.
+(theorem id-bool (endo Bool) (by (intro b) assumption))
+
+; Inverse of a path (a 1-cell walk of length one, reversed).
+(theorem sym
+  (pi (A (U 0)) (pi (x A) (pi (y A) (pi (p (path (k) A x y)) (path (k) A y x)))))
+  (by intros kan))
+
+; Composition of three paths, one of them used backwards.
+(theorem chain
+  (pi (A (U 0)) (pi (a A) (pi (b A) (pi (c A) (pi (d A)
+    (pi (u (path (k) A a b)) (pi (v (path (k) A c b)) (pi (w (path (k) A c d))
+      (path (k) A a d)))))))))
+  (by intros kan))
+
+; A connection square: λ j i. p (i ∧ j), found by contortion search.
+(theorem connection
+  (pi (A (U 0)) (pi (x A) (pi (y A) (pi (p (path (k) A x y))
+    (path (j) (path (i) A x (papp p j)) (plam (i) x) p)))))
+  (by intros kan))
+
+; The other connection: λ j i. p (i ∨ j).
+(theorem connection-or
+  (pi (A (U 0)) (pi (x A) (pi (y A) (pi (p (path (k) A x y))
+    (path (j) (path (i) A (papp p j) y) p (plam (i) y))))))
+  (by auto))

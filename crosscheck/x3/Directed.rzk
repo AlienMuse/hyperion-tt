@@ -1,0 +1,17 @@
+#lang rzk-1
+
+#define Edge (A : U) (x y : A) : U
+  := (t : 2) -> A [t === 0_2 |-> x, t === 1_2 |-> y]
+
+#define Fill (A : U) (x y z : A) (f : Edge A x y) (g : Edge A y z) : U
+  := ((t,s) : 2 * 2 | s <= t) -> A [s === 0_2 |-> f t, t === 1_2 |-> g s]
+
+#define Contr (A : U) : U := Σ (a : A), (b : A) -> a = b
+#define Segal (A : U) : U
+  := (x y z : A) -> (f : Edge A x y) -> (g : Edge A y z) -> Contr (Fill A x y z f g)
+
+#define composite (A : U) (S : Segal A) (x y z : A) (f : Edge A x y) (g : Edge A y z)
+  : Edge A x z := \ t -> first (S x y z f g) (t,t)
+
+#define unit-segal : Segal Unit
+  := \ x y z f g -> (\ u -> unit, \ b -> refl)

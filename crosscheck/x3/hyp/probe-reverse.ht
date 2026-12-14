@@ -1,0 +1,3 @@
+; Counterpart of Rzk negative/Reverse.rzk: relabel an arrow x -> y as an arrow y -> x. Must be rejected.
+(def rev (pi (A (U 0)) (pi (x A) (pi (y A) (pi (p (hom A x y)) (hom A y x)))))
+  (lam (A) (lam (x) (lam (y) (lam (p) (hom-lam (i) (ext-app p i)))))))

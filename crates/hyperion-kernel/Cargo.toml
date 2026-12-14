@@ -1,0 +1,16 @@
+[package]
+name = "hyperion-kernel"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "Hyperion-TT trusted proof checker core"
+
+[lib]
+name = "hyperion_kernel"
+
+[dependencies]
+
+[lints.rust]
+unsafe_code = "forbid"
