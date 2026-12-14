@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.png" alt="Hyperion-TT: one trusted core deciding three regimes — strict dependent type theory, De Morgan cubical type theory with Glue, univalence and higher inductive types, and a directed regime with the interval 2, extension types and topes — with search and acceleration outside the trusted base, every output rechecked by the kernel" width="100%">
+  <img src="assets/banner.png" alt="Hyperion-TT: one trusted core deciding three regimes — strict dependent type theory, De Morgan cubical type theory with Glue, univalence and higher inductive types, and a directed regime with the interval 2, extension types and topes — with search outside the trusted base, every answer rechecked by the kernel" width="100%">
 </p>
 
 <p align="center">
@@ -8,6 +8,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/code-Apache%202.0-0A131E?style=flat" alt="Code: Apache 2.0"></a>
   <img src="https://img.shields.io/badge/trusted%20base-11%2C972%20of%2015%2C000%20lines-536372?style=flat" alt="Trusted base: 11,972 of 15,000 lines">
   <img src="https://img.shields.io/badge/tests-277-536372?style=flat" alt="277 tests">
+  <img src="https://img.shields.io/badge/rules-133%20traced-536372?style=flat" alt="133 rules, all traced">
   <img src="https://img.shields.io/badge/dependencies-none-536372?style=flat" alt="No dependencies">
   <img src="https://img.shields.io/badge/Rust-1.100.1-536372?style=flat" alt="Rust 1.100.1">
   <img src="https://img.shields.io/badge/version-1.0.0-536372?style=flat" alt="Version 1.0.0">
@@ -27,35 +28,77 @@
 
 Vincent Liu · [WiseMotif.ai](https://wisemotif.ai) · Version 1.0.0 · December 2026 · kernel doi:[10.5281/zenodo.25180783](https://doi.org/10.5281/zenodo.25180783) · paper doi:[10.5281/zenodo.25180216](https://doi.org/10.5281/zenodo.25180216)
 
-## What it is
+<p align="center">
+  <img src="assets/architecture.png" alt="The architecture: sources, parser and expander, tactic engine and search accelerators outside the trusted base; inside it, one kernel deciding type formation, term checking, type equality and face satisfiability across the strict, cubical and directed regimes" width="100%">
+</p>
 
-Hyperion-TT is a proof checker for homotopy type theory, written in Rust. One trusted core decides the judgements of three regimes that the systems it is compared with implement separately: strict dependent type theory; De Morgan cubical type theory, with composition, `Glue` types, univalence and higher inductive types; and a directed regime, with the interval `2`, extension types and topes. The kernel decides four judgements and nothing else: type formation, term checking, type equality, and the satisfiability of a face. Everything that surrounds it — the surface parser, the tactic engine, the search accelerators, the driver — is outside the trusted base and untrusted; every answer it produces is rechecked by the kernel before it is shown.
+## Contents
 
-The trusted part is 11,972 lines against a cap of 15,000, counted by `tools/lines.py`, with no dependencies and no `unsafe` code. `cargo tree -p hyperion-kernel` prints the kernel and nothing below it. The cap and the count are gates, not notes: a change that crosses a module budget fails the build of the release.
+- [What Hyperion-TT is](#what-hyperion-tt-is)
+- [The architecture: one trusted core, three regimes](#the-architecture-one-trusted-core-three-regimes)
+- [The trusted base and the rule ledger](#the-trusted-base-and-the-rule-ledger)
+- [Univalence as a theorem](#univalence-as-a-theorem)
+- [What is in this repository](#what-is-in-this-repository)
+- [Reproduce and verify](#reproduce-and-verify)
+- [Performance and its protocol](#performance-and-its-protocol)
+- [Search outside the trusted base](#search-outside-the-trusted-base)
+- [Scope and boundaries](#scope-and-boundaries)
+- [Status of the release](#status-of-the-release)
+- [Authorship and the use of AI](#authorship-and-the-use-of-ai)
+- [Citation](#citation)
+- [Licence](#licence)
 
-The design is stated in the paper, [Hyperion-TT: A Verification-First Operating System Kernel for Native Higher Geometry and Machine-Assisted Mathematical Discovery](https://doi.org/10.5281/zenodo.25180216) (35 pages, doi:[10.5281/zenodo.25180216](https://doi.org/10.5281/zenodo.25180216)). The paper is the public design record; this repository is the system it describes.
+## What Hyperion-TT is
 
-## The three regimes and the separation discipline
+Hyperion-TT is a proof checker for homotopy type theory, written in Rust. It answers a single question, and it answers it by decision rather than by search: does this term check against this type, in this context, under these constraints. Everything else in the system exists to put that question in front of the kernel and to make the kernel's answer legible.
 
-The regimes are composed by a discipline rather than by a union of theories: at most one kind of interval variable is bound in a context. The table is the one the kernel implements.
+The kernel decides four judgements and nothing else: type formation, term checking, type equality, and the satisfiability of a face. It has no dependencies, it contains no `unsafe` code, and `cargo tree -p hyperion-kernel` prints the kernel and nothing below it. Its sources are 11,972 lines against a cap of 15,000, counted by `tools/lines.py`; the cap is a gate of the release, not a note, and a change that crosses a module budget fails the build.
+
+Outside the kernel are the components that the trust argument excludes: the surface parser and expander, the tactic engine, the search accelerators, the parallel driver and its cache, the command line and the MCP server. Every answer they produce — a type, a proof, a failed goal, a counterexample — is replayed and rechecked by the kernel before it is shown. An error at that layer can waste time but cannot affect a result.
+
+The design is stated in the paper, [*Hyperion-TT: A Verification-First Operating System Kernel for Native Higher Geometry and Machine-Assisted Mathematical Discovery*](https://doi.org/10.5281/zenodo.25180216) (35 pages, doi:[10.5281/zenodo.25180216](https://doi.org/10.5281/zenodo.25180216), Hexagon `2612.01993`). The paper is the public design record; this repository is the system it describes.
+
+| At a glance | |
+|---|---|
+| Trusted base | 11,972 of 15,000 lines, zero dependencies, no `unsafe` |
+| Judgements | type formation · term checking · type equality · face satisfiability |
+| Regimes | strict · De Morgan cubical · directed, one per context |
+| Rules | 133, each traced to its module and its tests |
+| Tests | 277 in 42 suites, plus 28 libraries replayed from the empty snapshot |
+| Interfaces | a command line, a library crate, an MCP server for language models |
+| Licences | Apache-2.0 for the code, CC BY 4.0 for the paper |
+
+## The architecture: one trusted core, three regimes
+
+The systems this kernel is compared with implement one theory each, or implement several behind separate cores. Hyperion-TT decides three regimes with a single core, and keeps them apart by a discipline rather than by a translation layer: **at most one kind of interval variable is bound in a context**. A judgement is made in strict, in cubical, or in directed mode, never in a mixture.
 
 | Regime | Interval | Rules | What it carries |
 |---|---|---|---|
-| Strict S | none | none | syntax, algebra, concrete models |
-| Cubical C | De Morgan `I` | `Path`, `comp`, `Glue`/`ua` | spaces, paths, the univalent fragment |
-| Directed D | ordered `2` | `≤`, `Empty`, arrows `Hom` | directed intervals and arrows |
+| Strict **S** | none | none | syntax, algebra, concrete models |
+| Cubical **C** | De Morgan `I` | `Path`, `comp`, `Glue`, `ua` | spaces, paths, the univalent fragment |
+| Directed **D** | ordered `2` | `≤`, `Empty`, arrows `Hom` | directed intervals, extension types, topes |
 
-The separation is what allows one core to decide three theories without a translation layer. The cost is recorded in the paper: the meta-theory of the combined calculus is not mechanized, and the combination is justified by the models and by the tests, not by a theorem of the kernel.
+The separation is what lets one core decide three theories without a translation layer, and it is also its price: the meta-theory of the combination is not mechanized. The combination is justified by the models and by the tests, not by a theorem inside the kernel. The paper states that boundary in its section on the calculus; this README states it without qualification.
 
-## The trusted base and the rule set
+## The trusted base and the rule ledger
 
-Every rule of the kernel is recorded in [`ledger/rules.yaml`](ledger/rules.yaml): the rule, the clause of the calculus it implements, the module that implements it, the tests that exercise it, and its status. `python tools/ledger_check.py` must print `ALL TRACED`: the ledger has 133 entries and every one of them is traced to code and to a test.
+Every rule of the kernel is recorded in [`ledger/rules.yaml`](ledger/rules.yaml): the rule, its symbol and title, the module that implements it, the tests that exercise it, and its status. `python tools/ledger_check.py` must print `ALL TRACED`; the ledger has 133 entries, and the check fails if an entry names a test that does not exist or if a rule in the code has no entry. The ledger is how the trusted base is audited by reading: the code says what it does, and the ledger says why each line is allowed to be there.
 
-Univalence is a theorem in the libraries, not an axiom of the kernel: the library [`examples/ua-two-sided.ht`](examples/ua-two-sided.ht) derives `Σ (u : Equiv A B → A = B). isEquiv u` without axioms, with one reduction rule added to the calculus: transport along `ua` computes definitionally (the rule of the paper's §3.4). That rule is the one claim of the system without an external check — the paper gives the argument for it, Cubical Agda rejects the open instance the kernel accepts, and the comparison is recorded in [`crosscheck/`](crosscheck/) rather than smoothed over.
+Univalence is a theorem in the libraries, not an axiom of the kernel. The library [`examples/ua-two-sided.ht`](examples/ua-two-sided.ht) derives
 
-The kernel is shown to reject what it should reject. The tests include statements that fail when a rule is removed, the side conditions of composition were audited and a defect in them was found and repaired (the record is in the paper, §6), and the surface parser is fuzzed with random bytes and mutated packages. The external comparison is with Cubical Agda 2.8.0 (build `3d04bac`, cubical library 0.9) and Rzk 0.11.4 on shared statements; the agreements and the two differences are in [`crosscheck/`](crosscheck/).
+```text
+Σ (u : Equiv A B → A = B). isEquiv u
+```
 
-## Contents of the repository
+without axioms, from one reduction rule added to the calculus: transport along `ua` computes definitionally. That rule is the single claim of the system without an external check. The paper gives the argument for it; Cubical Agda rejects the open instance the kernel accepts; the comparison is recorded in [`crosscheck/`](crosscheck/) with the files and their outputs. A reader who does not accept the rule can disable it in [`uabeta-probe/`](uabeta-probe/), a copy of the kernel built for that experiment, and observe which proofs no longer check.
+
+The kernel is also shown to reject what it should reject. The tests include statements that fail when a rule is removed and statements that must fail as written; the side conditions of composition were audited, a defect was found in them and repaired, and the record of that repair is in the paper. The surface parser is fuzzed with random bytes and mutated packages. The external comparison is with Cubical Agda 2.8.0 (build `3d04bac`, cubical library 0.9) and Rzk 0.11.4 on shared statements; the agreements and the two differences are in [`crosscheck/`](crosscheck/).
+
+## Univalence as a theorem
+
+The distinction is worth stating on its own. In this system, univalence is not assumed and it is not postulated as an axiom of the core: it is proved, in the library, for the types the library carries. What the kernel adds is not the statement but the computation rule that makes the proof go through — `uaβ` — and the price of that rule is that no external system has confirmed it. The paper argues it; the probe lets a skeptic remove it; the crosscheck records what the other systems say.
+
+## What is in this repository
 
 | Path | Contents |
 |---|---|
@@ -71,13 +114,14 @@ The kernel is shown to reject what it should reject. The tests include statement
 | [`crosscheck/`](crosscheck/) | the Agda and Rzk files of the external comparison, their outputs, and the kernel-side probes |
 | [`uabeta-probe/`](uabeta-probe/) | a copy of the kernel in which the `uaβ` rule can be switched off, with the experiment of the paper |
 | [`accel-gpu/`](accel-gpu/) | the GPU filter, a separate workspace with dependencies, outside the trusted base |
+| [`assets/`](assets/) | the banner, the social preview and the architecture figure of this page |
 | [`SEAL-v1.0.0.sha256`](SEAL-v1.0.0.sha256) | the seal: the SHA-256 of every file of version 1.0.0 |
 
-The internal design documents and the change records of the development are not published; the paper is the design record, and a few comments in the sealed sources still point to those documents for a fuller account. The Chinese edition of this page is [`README.zh-CN.md`](README.zh-CN.md).
+The internal design documents and the change records of the development are not published. The paper is the design record; a few comments in the sealed sources still point to those documents for a fuller account. The Chinese edition of this page is [`README.zh-CN.md`](README.zh-CN.md).
 
-## How to reproduce and verify
+## Reproduce and verify
 
-The four commands of the paper's appendix must succeed:
+The four commands of the paper's appendix must succeed on a checkout of this repository:
 
 ```sh
 cargo test --offline
@@ -86,11 +130,11 @@ cargo test --offline
 cargo tree -p hyperion-kernel
 ```
 
-The first runs 277 tests in 42 suites. The second replays a library from the empty snapshot; every file of `examples/` replays the same way. The third compares a run against the reference table; its protocol is below. The fourth prints the kernel and no dependency.
+The first runs 277 tests in 42 suites. The second replays a library from the empty snapshot; every file of `examples/` replays the same way, and all 28 are replayed in CI. The third compares a run against the reference table, under the protocol described below. The fourth prints the kernel and no dependency.
 
-The seal is the freeze of the release: [`SEAL-v1.0.0.sha256`](SEAL-v1.0.0.sha256) lists the SHA-256 of every file, and `python tools/verify_seal.py` checks the tree against it and fails on a changed, a missing or an added file. The kernel sources are byte for byte the sources of the development seal; the release adds the English and Chinese READMEs, the licences, the citation record, the CI workflow and the seal itself, and publishes no internal design document.
+The seal fixes the release: [`SEAL-v1.0.0.sha256`](SEAL-v1.0.0.sha256) lists the SHA-256 of every file of the tree, and `python tools/verify_seal.py` checks the tree against it and fails on a changed, a missing or an added file. The kernel sources are byte for byte the sources of the development seal. The release adds the English and Chinese READMEs, the figures, the licences, the citation record, the CI workflow and the seal itself, and publishes no internal design document.
 
-Continuous integration runs on `ubuntu-latest`: `cargo fmt --all -- --check`, `cargo clippy --offline --all-targets -- -D warnings`, `cargo test --offline`, the replay of the 28 libraries, and the dependency tree. The kernel was developed and measured on Windows x86-64 with rustc 1.100.1; before this workflow passes, no Linux execution is claimed for it, and the paper says the same.
+Continuous integration runs on `ubuntu-latest`: `cargo fmt --all -- --check`, `cargo clippy --offline --all-targets -- -D warnings`, `cargo test --offline`, the replay of the 28 libraries, and the dependency tree. The kernel was developed and measured on Windows x86-64 with rustc 1.100.1; the workflow is the first Linux run, and it passes. `accel-gpu/` is a separate workspace with dependencies and is not part of the CI job.
 
 ## Performance and its protocol
 
@@ -105,9 +149,13 @@ The reference table, release build, Windows 11, 20 hardware threads, sequential 
 | comps | 1137 µs | 1223 µs |
 | independent | 545 µs | 629 µs |
 
-The protocol has a 15 % criterion against the table, and it earned its place: it exposed a regression of 5–20 % that the unit tests had missed, and the change that removed it is in the record. The protocol detects a regression on one machine; it makes no statement about the speed of the kernel relative to any other system.
+The protocol has a 15 % criterion against the table and has justified its place in the release: it detected a regression of 5–20 % that the unit tests had missed, and the change that removed the regression is in the record. The protocol detects a regression on one machine; it makes no statement about the speed of the kernel relative to any other system, and none is made here.
 
-The search accelerators outside the trusted base filter candidates on SIMD lanes, on threads, and on a GPU through a wgpu compute shader; the kernel rechecks every candidate they submit. The GPU result is negative and is reported as such: on the search spaces measured, the shader resident on the device is faster than the lane-wise version at 2^20 tables, and at 2^24 it is close to a 20-thread CPU but does not exceed it. `accel-gpu/` is a separate workspace with dependencies and is not part of the CI job.
+## Search outside the trusted base
+
+The tactic engine and the search accelerators are where most of the work happens, and none of it is trusted. Candidates can be filtered on SIMD lanes, across threads, and on a GPU through a wgpu compute shader; whatever they submit, the kernel replays and rechecks. The accelerators narrow the places the search looks; they cannot change the answer it gives, and a bug there is a performance bug, not a soundness bug.
+
+The GPU result is negative and is reported as such. On the search spaces measured, the shader resident on the device is about 1.6 times faster than the lane-wise version at 2^20 tables; at 2^24 it is close to a 20-thread CPU and does not exceed it. No speed-up over the multithreaded CPU is claimed, and no comparison with any other system is implied.
 
 ## Scope and boundaries
 
@@ -116,9 +164,19 @@ The kernel is a system, and the release makes no claim beyond it. In particular:
 - **No mathematical discovery is claimed.** The words "machine-assisted mathematical discovery" in the title name the intended application, not a result of this release; the paper reports a system.
 - **The meta-theory is not mechanized.** The combination of the three regimes is justified by models and tests, not by a proof in a proof assistant.
 - **`uaβ` has no external confirmation.** Definitional `uaβ` is a rule of the kernel, justified by the argument of the paper; no external system confirms it, and Cubical Agda rejects the open instance.
-- **Linux is a target, not a report.** The Linux check of version 1.0.0 was a compilation and linting for `x86_64-unknown-linux-gnu` with no execution; the CI workflow is the first Linux run, and its result is reported when it has one.
+- **Linux is a reported run, not a promise.** Version 1.0.0 was developed and measured on Windows x86-64; the CI workflow is the first Linux run, and it passes on `ubuntu-latest`.
 - **The GPU is a negative result.** No speed-up over the multithreaded CPU is claimed.
 - **No performance comparison with other systems.** The benchmark table is a protocol for regression on one machine, not a comparison.
+
+## Status of the release
+
+| Item | Where it stands |
+|---|---|
+| Kernel, v1.0.0 | doi:[10.5281/zenodo.25180783](https://doi.org/10.5281/zenodo.25180783), archived on Zenodo with its source package |
+| Paper, v1.0.0 | doi:[10.5281/zenodo.25180216](https://doi.org/10.5281/zenodo.25180216), 35 pages, at Hexagon as `2612.01993` |
+| Source | this repository, sealed by [`SEAL-v1.0.0.sha256`](SEAL-v1.0.0.sha256) |
+| Continuous integration | `ubuntu-latest`: format, lint, tests, 28 libraries, dependency tree |
+| Paper repository | [`AlienMuse/hyperion-tt-paper`](https://github.com/AlienMuse/hyperion-tt-paper) |
 
 ## Authorship and the use of AI
 
